@@ -112,7 +112,6 @@ class UserViewSet(viewsets.ModelViewSet):
                 )
             )
             .order_by("-id")
-            .filter(Q(is_deleted=False) | Q(is_deleted__isnull=True))
         )
 
         if self.request.user.is_staff:

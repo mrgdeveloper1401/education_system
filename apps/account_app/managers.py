@@ -4,6 +4,8 @@ from django.contrib.auth.models import UserManager as BaseUserManager
 from django.db.models import QuerySet, Manager
 from django.utils.timezone import now
 
+from apps.core_app.managers import SoftDeleteQuerySet
+
 
 class SoftQuerySet(QuerySet):
     def delete(self):
@@ -110,3 +112,6 @@ class UserManager(BaseUserManager):
                 obj=obj,
             )
         return self.none()
+
+    def get_queryset(self):
+        return SoftDeleteQuerySet(self.model, using=self._db).active()
