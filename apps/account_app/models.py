@@ -43,7 +43,7 @@ class User(
     mobile_phone = models.CharField(_("mobile phone"), max_length=15, unique=True)
     first_name = models.CharField(_("first name"), max_length=30, blank=True, null=True)
     last_name = models.CharField(_("last name"), max_length=30, blank=True, null=True)
-    email = models.EmailField(_("email address"), null=True, blank=True)
+    email = models.EmailField(_("email address"), null=True, blank=True) # TODO, check duplicated email
     is_staff = models.BooleanField(default=False)
     is_verified = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
@@ -61,6 +61,7 @@ class User(
         blank=True,
         null=True,
         validators=[MobileRegexValidator()],
+        # TODO, check duplicated second_mobile_phone
     )
     state = models.ForeignKey(
         State,
@@ -83,6 +84,7 @@ class User(
         null=True,
         blank=True,
         validators=[NationCodeRegexValidator()],
+        # TODO, check duplicated nation_code
     )
     address = models.TextField(_("ادرس"), blank=True, null=True)
     is_coach = models.BooleanField(_("به عنوان مربی"), default=False)

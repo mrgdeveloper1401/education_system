@@ -26,7 +26,7 @@ services:
       --loglevel warning
       --appendonly no
       --save ""
-      --maxmemory 1000mb
+      --maxmemory 2048mb
       --maxmemory-policy allkeys-lru
     expose:
       - 6379
@@ -56,6 +56,22 @@ services:
       app:
         condition: service_started
 
+  bouncer:
+    container_name: pg_bouncer
+    restart: always
+    image: docker.arvancloud.ir/edoburu/pgbouncer
+    environment:
+      - DATABASE_URL=postgres://${POSTDB_USER}:${POSTDB_PASSWORD}@${POSTDB_HOST}:${POSTDB_PORT}/${POSTDB_NAME}
+      - POOL_MODE=transaction
+      - MAX_CLIENT_CONN=1000
+      - DEFAULT_POOL_SIZE=50
+      - AUTH_TYPE=scram-sha-256
+    expose:
+      - 6432
+    depends_on:
+      db:
+        condition: service_healthy
+
   app:
     container_name: django
     build:
@@ -70,8 +86,8 @@ services:
     env_file: ".env"
     restart: always
     depends_on:
-      db:
-        condition: service_healthy
+      bouncer:
+        condition: service_started
       redis:
         condition: service_healthy
 
