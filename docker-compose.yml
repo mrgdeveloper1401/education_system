@@ -61,7 +61,7 @@ services:
     restart: always
     image: docker.arvancloud.ir/edoburu/pgbouncer
     environment:
-      - DATABASE_URL=postgres://${POSTDB_USER}:${POSTDB_PASSWORD}@${POSTDB_HOST}:${POSTDB_PORT}/${POSTDB_NAME}
+      - DATABASE_URL=postgres://${POSTDB_USER}:${POSTDB_PASSWORD}@${BOUNCER_DB_HOST}:${POSTDB_PORT}/${POSTDB_NAME}
       - POOL_MODE=transaction
       - MAX_CLIENT_CONN=1000
       - DEFAULT_POOL_SIZE=50
