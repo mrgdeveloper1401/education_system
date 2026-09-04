@@ -6,7 +6,7 @@ from celery import shared_task
 from decouple import config
 from django.utils import timezone
 
-from apps.account_app.models import Student, Invitation, PrivateNotification
+from apps.account_app.models import Invitation, PrivateNotification, User
 from apps.discount_app.models import Coupon
 from base.utils.send_sms import send_sms_signup_course, send_sms
 
@@ -47,20 +47,21 @@ def coupon_send_task(self, phone, coupon_code):
 @shared_task(queue="celery")
 def process_referral(referral_code, mobile_phone):
     # check_referral_code if exits
-    referral = Student.objects.filter(referral_code=referral_code).only(
-        "student_number"
+    referral = User.objects.filter(referral_code=referral_code).only(
+        "referral_code",
+        "mobile_phone"
     )
 
     # check referral_code is exiting
     if referral.exists():
-        # get to_student
-        to_student = Student.objects.filter(user__mobile_phone=mobile_phone).only(
-            "student_number"
+        # get to_user
+        to_user = User.objects.filter(mobile_phone=mobile_phone).only(
+            "mobile_phone"
         )
 
         # create invasion
         Invitation.objects.create(
-            from_student=referral.first(), to_student=to_student.first()
+            from_user_id=referral.first().id, to_user_id=to_user.first().id
         )
         # create coupon
         new_coupon = Coupon.objects.create(

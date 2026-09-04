@@ -132,17 +132,17 @@ class StateAdmin(ImportExportModelAdmin):
 class CityAdmin(ImportExportModelAdmin):
     show_full_result_count = False
     raw_id_fields = ("state",)
-    list_display = ("id", "state", "city")
+    list_display = ("id", "state_id", "city")
     search_fields = ("=city",)
     search_help_text = _("برای جست و جو میتوانید از نام شهر استفاده کنید")
-    list_display_links = ("id", "state", "city")
+    list_display_links = ("id", "state_id", "city")
 
 
 @admin.register(models.Ticket)
 class TicketAdmin(TreeAdmin):
     show_full_result_count = False
     raw_id_fields = ("sender", "room")
-    list_display = ("id", "sender", "is_publish", "created_at")
+    list_display = ("id", "sender_id", "is_publish", "created_at")
     list_select_related = ("sender",)
     list_per_page = 30
     form = movenodeform_factory(models.Ticket)
@@ -152,14 +152,14 @@ class TicketAdmin(TreeAdmin):
 class TicketRoomAdmin(admin.ModelAdmin):
     show_full_result_count = False
     raw_id_fields = ("user",)
-    list_display = ("id", "user", "title_room", "is_active", "is_close", "created_at")
+    list_display = ("id", "user_id", "title_room", "is_active", "is_close", "created_at")
     list_filter = ("is_active", "is_close")
     list_per_page = 20
     list_select_related = ("user",)
     list_editable = ("is_active", "is_close")
     search_fields = ("^title_room",)
     search_help_text = _("برای جست و جو میتوانید از عنوان چت روم تیکت استفاده کنید")
-    list_display_links = ("id", "user")
+    list_display_links = ("id", "user_id")
 
     def get_queryset(self, request):
         return (
@@ -194,7 +194,7 @@ class BestStudentAdmin(ImportExportModelAdmin):
 @admin.register(models.Student)
 class StudentAdmin(admin.ModelAdmin):
     show_full_result_count = False
-    list_display = ("user", "id", "student_number", "created_at", "get_student_name")
+    list_display = ("user_id", "id", "student_number", "created_at", "get_student_name")
     raw_id_fields = ("user",)
     list_filter = ("created_at",)
     list_per_page = 20
@@ -224,7 +224,7 @@ class StudentAdmin(admin.ModelAdmin):
 @admin.register(models.Coach)
 class CoachAdmin(admin.ModelAdmin):
     show_full_result_count = False
-    list_display = ("user", "coach_number", "created_at", "get_coach_name")
+    list_display = ("user_id", "coach_number", "created_at", "get_coach_name")
     raw_id_fields = ("user",)
     list_per_page = 20
     search_fields = ("=user__mobile_phone", "=coach_number")
@@ -253,7 +253,7 @@ class CoachAdmin(admin.ModelAdmin):
 @admin.register(models.PrivateNotification)
 class PrivateNotificationAdmin(admin.ModelAdmin):
     show_full_result_count = False
-    list_display = ("user", "notification_type", "is_read", "created_at")
+    list_display = ("user_id", "notification_type", "is_read", "created_at")
     raw_id_fields = ("user",)
     list_per_page = 20
     list_editable = ("is_read",)
@@ -282,39 +282,36 @@ class PrivateNotificationAdmin(admin.ModelAdmin):
 class InvitationAdmin(admin.ModelAdmin):
     show_full_result_count = False
     list_display = (
-        "from_student_id",
-        "get_phone_from_student",
-        "get_phone_to_student",
-        "to_student",
+        "from_user_id",
+        "get_phone_from_user",
+        "get_phone_to_user",
+        "to_user_id",
         "created_at",
     )
     list_per_page = 20
-    raw_id_fields = ("from_student", "to_student")
+    raw_id_fields = ("from_user", "to_user")
     list_display_links = (
-        "from_student_id",
-        "get_phone_from_student",
-        "get_phone_to_student",
+        "from_user_id",
+        "get_phone_from_user",
+        "get_phone_to_user",
     )
+    list_select_related = ("from_user", "to_user")
 
     def get_queryset(self, request):
         return (
             super()
             .get_queryset(request)
-            .select_related(
-                "from_student__user",
-                "to_student__user",
-            )
             .only(
-                "from_student__student_number",
-                "to_student__student_number",
-                "from_student__user__mobile_phone",
-                "to_student__user__mobile_phone",
+                "from_user__referral_code",
+                "to_user__referral_code",
+                "from_user__mobile_phone",
+                "to_user__mobile_phone",
                 "created_at",
             )
         )
 
-    def get_phone_from_student(self, obj):
-        return obj.from_student.user.mobile_phone
+    def get_phone_from_user(self, obj):
+        return obj.from_user.mobile_phone
 
-    def get_phone_to_student(self, obj):
-        return obj.to_student.user.mobile_phone
+    def get_phone_to_user(self, obj):
+        return obj.to_user.mobile_phone

@@ -15,7 +15,7 @@ def create_coach(sender, instance, created, **kwargs):
                 user=instance, coach_number=instance_number.replace("s", "c")
             )
         if instance.is_student:
-            Student.objects.get_or_create(user=instance, student_number=instance_number)
+            Student.objects.get_or_create(user_id=instance.id, student_number=instance_number)
 
 
 @receiver(post_save, sender=Ticket)

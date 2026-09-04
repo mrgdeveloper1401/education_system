@@ -111,25 +111,23 @@ class UserSerializer(serializers.ModelSerializer):
 
         # Extract referral_code if exists
         referral_code = validated_data.pop("referral_code", None)
-        referral_student = None
-
-        # Validate referral code if provided
-        if referral_code:
-            try:
-                referral_student = Student.objects.get(referral_code=referral_code)
-            except Student.DoesNotExist:
-                raise exceptions.ValidationError(
-                    {"referral_code": _("Referral code is invalid")}
-                )
 
         # Create user
         user = User.objects.create_user(**validated_data)
 
-        # Create invitation if referral exists
-        if referral_student and hasattr(user, "student"):
-            Invitation.objects.create(
-                from_student=referral_student, to_student=user.student
-            )
+        # Validate referral code if provided
+        if referral_code:
+            try:
+                from_user = User.objects.only('referral_code', "mobile_phone").get(referral_code=referral_code)
+                # Create invitation if referral exists
+                Invitation.objects.create(
+                    from_user_id=from_user.id,
+                    to_user_id=user.id
+                )
+            except Student.DoesNotExist:
+                raise exceptions.ValidationError(
+                    {"referral_code": _("Referral code is invalid")}
+                )
 
         return user
 
@@ -433,12 +431,12 @@ class RequestPhoneVerifySerializer(serializers.Serializer):
 
 
 class InvitationSerializer(serializers.ModelSerializer):
-    to_student_full_name = serializers.SerializerMethodField()
+    to_user_full_name = serializers.SerializerMethodField()
 
     @extend_schema_field(serializers.CharField())
-    def get_to_student_full_name(self, obj):
-        return obj.to_student.user.get_full_name
+    def get_to_user_full_name(self, obj):
+        return obj.to_user.get_full_name
 
     class Meta:
         model = Invitation
-        fields = ("id", "to_student_full_name", "created_at")
+        fields = ("id", "to_user_full_name", "created_at")

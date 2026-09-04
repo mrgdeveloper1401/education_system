@@ -550,11 +550,11 @@ class InvitationView(generics.ListAPIView):
 
     def get_queryset(self):
         return (
-            Invitation.objects.filter(from_student__user_id=self.request.user.id)
-            .select_related("to_student__user")
+            Invitation.objects.filter(from_user_id=self.request.user.id)
+            .select_related("to_user")
             .only(
-                "to_student__user__first_name",
-                "to_student__user__last_name",
+                "to_user__first_name",
+                "to_user__last_name",
                 "created_at",
             )
             .order_by("-id")

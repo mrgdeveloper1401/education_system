@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers, exceptions
 
-from apps.account_app.models import Student, Coach
+from apps.account_app.models import Student, Coach, User
 from apps.course_app.models import (
     Category,
     Course,
@@ -275,15 +275,16 @@ class SignUpCourseSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         data = super().create(validated_data)
-        referral_code = validated_data.pop("referral_code", None)
+        # referral_code = validated_data.pop("referral_code", None)
 
         # get phone
         phone = validated_data["phone_number"]
 
         # get referral_code is exits yes or no
-        referral_student = Student.objects.filter(referral_code=referral_code).only(
-            "student_number"
-        )
+        # referral_user = User.objects.filter(referral_code=referral_code).only(
+        #     "student_number",
+        #     "mobile_phone"
+        # )
 
         # generate code
         code = generate_otp_code()

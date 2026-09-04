@@ -250,7 +250,6 @@ class Student(CreateMixin, UpdateMixin, SoftDeleteMixin):
         User, on_delete=models.DO_NOTHING, related_name="student"
     )
     student_number = models.CharField(max_length=11)
-    referral_code = models.CharField(max_length=30, blank=True, db_index=True)
     is_active = models.BooleanField(default=True)
 
     @property
@@ -261,12 +260,12 @@ class Student(CreateMixin, UpdateMixin, SoftDeleteMixin):
     def get_student_phone(self):
         return self.user.mobile_phone
 
-    def save(self, *args, **kwargs):
-        if not self.referral_code:
-            self.referral_code = uuid.uuid4().hex[:30]
-            while Student.objects.filter(referral_code=self.referral_code).exists():
-                self.referral_code = uuid.uuid4().hex[:30]
-        super().save(*args, **kwargs)
+    # def save(self, *args, **kwargs):
+    #     if not self.referral_code:
+    #         self.referral_code = uuid.uuid4().hex[:30]
+    #         while Student.objects.filter(referral_code=self.referral_code).exists():
+    #             self.referral_code = uuid.uuid4().hex[:30]
+    #     super().save(*args, **kwargs)
 
     class Meta:
         db_table = "student"
@@ -337,19 +336,23 @@ class PrivateNotification(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 
 class Invitation(CreateMixin, SoftDeleteMixin):
-    # student send referral code
-    from_student = models.ForeignKey(
-        Student,
+    # user send referral code
+    from_user = models.ForeignKey(
+        User,
         on_delete=models.DO_NOTHING,
         related_name="from_invasion",
-        verbose_name=_("از دانش اموز"),
+        verbose_name=_("از کاربر"),
+        blank=True, # TODO, remove blank and null when clean migrations
+        null=True,
     )
-    # student enter referral code
-    to_student = models.ForeignKey(
-        Student,
+    # user enter referral code
+    to_user = models.ForeignKey(
+        User,
         on_delete=models.DO_NOTHING,
         related_name="to_invasion",
-        verbose_name=_("به داشن اموز"),
+        verbose_name=_("به کاربر"),
+        blank=True, # TODO, remove blank and null  when clean migrations
+        null=True,
     )
 
     class Meta:

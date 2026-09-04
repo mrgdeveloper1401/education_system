@@ -2,7 +2,7 @@
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
-from apps.account_app.models import PrivateNotification, User, Student, Invitation
+from apps.account_app.models import PrivateNotification, User, Invitation
 from .enums import SendFileChoices
 from .models import (
     StudentAccessSection,
@@ -106,15 +106,16 @@ def create_user_after_signup_course(sender, instance, created, **kwargs):
             # get referral code
             referral_code = instance.referral_code
             if referral_code:
-                # get student
-                student = Student.objects.filter(referral_code=referral_code).only(
-                    "student_number"
+                # get user
+                user_referral = User.objects.filter(referral_code=referral_code).only(
+                    "referral_code",
+                    "mobile_phone"
                 )
 
-                if student:
+                if user_referral:
                     Invitation.objects.create(
-                        from_student=student.first(),
-                        to_student=user.student,
+                        from_user_id=user_referral.first().id,
+                        to_user_id=user.id,
                     )
 
 @receiver(post_save, sender=Section)
