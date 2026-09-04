@@ -326,7 +326,7 @@ class Section(CreateMixin, UpdateMixin, SoftDeleteMixin):
         image_changed = True
         if self.pk:
             old = Section.objects.filter(pk=self.pk).only("cover_image").first()
-            image_changed = old is None or old.image.name != self.cover_image.name
+            image_changed = old is None or old.cover_image.name != self.cover_image.name
 
         if image_changed:
             self.conv_img_into_webp()
