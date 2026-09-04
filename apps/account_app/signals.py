@@ -35,4 +35,4 @@ def send_notification_when_create_ticket(sender, instance, created, **kwargs):
         ]
 
         if ticket:
-            PrivateNotification.objects.bulk_create(ticket)
+            PrivateNotification.objects.bulk_create(ticket, batch_size=300, ignore_conflicts=True)

@@ -61,7 +61,7 @@ def create_admin_notification_when_cancel_student(sender, instance, created, **k
         ]
 
         if lst:
-            PrivateNotification.objects.bulk_create(lst)
+            PrivateNotification.objects.bulk_create(lst, ignore_conflicts=True, batch_size=300)
 
 
 @receiver(post_save, sender=StudentEnrollment)
@@ -86,7 +86,7 @@ def access_student_access_section(sender, instance, created, **kwargs):
 
         if create_student_access_section:
             create_student_access_section[0].is_access = True
-            StudentAccessSection.objects.bulk_create(create_student_access_section)
+            StudentAccessSection.objects.bulk_create(create_student_access_section, batch_size=300, ignore_conflicts=True)
 
 
 @receiver(post_save, sender=SignupCourse)

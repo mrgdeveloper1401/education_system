@@ -39,7 +39,7 @@ class CreateDiscountSerializer(serializers.Serializer):
             )
 
         if lst:
-            discounts = Discount.objects.bulk_create(lst)
+            discounts = Discount.objects.bulk_create(lst, batch_size=300, ignore_conflicts=True)
             return {
                 "discount": [
                     {

@@ -56,7 +56,7 @@ def admin_user_request_certificate(body, link):
     ]
 
     if lst:
-        PrivateNotification.objects.bulk_create(lst)
+        PrivateNotification.objects.bulk_create(lst, batch_size=300, ignore_conflicts=True)
 
 
 @shared_task(queue="notification")

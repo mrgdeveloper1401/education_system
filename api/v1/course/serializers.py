@@ -401,7 +401,7 @@ class CreateCoachPresentAbsentSerializer(serializers.Serializer):
             )
 
         if lst:
-            PresentAbsent.objects.bulk_create(lst)
+            PresentAbsent.objects.bulk_create(lst, batch_size=True, ignore_conflicts=True)
         else:
             raise serializers.ValidationError({"message": "list is empty"})
 
@@ -501,7 +501,7 @@ class AnswerSectionQuestionSerializer(serializers.Serializer):
             answers.append(answer)
 
         if answers:
-            created = AnswerQuestion.objects.bulk_create(answers)
+            created = AnswerQuestion.objects.bulk_create(answers, batch_size=300, ignore_conflicts=True)
 
             return {
                 "rates": [
@@ -866,7 +866,7 @@ class SendNotificationUserSendSectionFile(serializers.Serializer):
             title="notification send section file",
             body=f"کاربر {user_full_name} تمرینی را ارسال کرده هست ",
             notification_type="send_section_file",
-            char_link=f"lesson_course_id{lesson_course.id}/section_id:{section_id}/course_id:{course.id}/",
+            char_link=f"lesson_course_id:{lesson_course.id}/section_id:{section_id}/course_id:{course.id}/",
         )
 
     def to_representation(self, instance):

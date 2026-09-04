@@ -339,7 +339,7 @@ class SyncAdminCreateStudentSectionSerializer(serializers.Serializer):
             if student_id not in existing_access
         ]
 
-        StudentAccessSection.objects.bulk_create(new_access)
+        StudentAccessSection.objects.bulk_create(new_access, batch_size=300, ignore_conflicts=True)
 
         return {
             "section": section_id,
@@ -380,7 +380,7 @@ class CreateStudentEnrollmentSerializer(serializers.Serializer):
                 StudentEnrollment(student=i["student"], lesson_course_id=class_room_id)
                 for i in data
             ]
-            created = StudentEnrollment.objects.bulk_create(create_data)
+            created = StudentEnrollment.objects.bulk_create(create_data, batch_size=300, ignore_conflicts=True)
             for obj in created:
                 post_save.send(sender=StudentEnrollment, instance=obj, created=True)
             return {"data": created}
