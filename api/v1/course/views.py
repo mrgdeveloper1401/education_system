@@ -140,7 +140,7 @@ class PurchasesViewSet(viewsets.ReadOnlyModelViewSet):
         sections = (
             StudentAccessSection.objects.filter(
                 section__course__lesson_course__exact=pk,
-                student__user=request.user,
+                student__user_id=request.user.id,
                 section__is_publish=True,
             )
             .only("section__cover_image", "section__title", "is_access")

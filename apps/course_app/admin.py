@@ -21,7 +21,7 @@ class StudentEnrollmentInlineAdmin(
 )
 class CourseAdmin(ImportExportModelAdmin):
     list_display = (
-        "category",
+        "category_id",
         "course_name",
         "is_free",
         "id",
@@ -60,7 +60,7 @@ class SectionAdmin(admin.ModelAdmin):
     list_select_related = ("course",)
     list_display = (
         "id",
-        "course",
+        "course_id",
         "title",
         "is_publish",
     )
@@ -73,7 +73,7 @@ class SectionAdmin(admin.ModelAdmin):
     search_help_text = _("برای جست و جو میتوانید از عنوان یا همون تایتیل استفاده کنید")
     list_display_links = (
         "id",
-        "course",
+        "course_id",
     )
     show_full_result_count = False
     list_editable = ("is_publish",)
@@ -82,9 +82,9 @@ class SectionAdmin(admin.ModelAdmin):
 @admin.register(models.Comment)
 class CommentAdmin(TreeAdmin):
     list_display = (
-        "user",
+        "user_id",
         "id",
-        "category",
+        "category_id",
         "is_publish",
         "created_at",
     )
@@ -107,7 +107,7 @@ class SectionVideoAdmin(admin.ModelAdmin):
     raw_id_fields = ("section",)
     show_full_result_count = False
     list_display = (
-        "section",
+        "section_id",
         "is_publish",
         "created_at",
     )
@@ -133,7 +133,7 @@ class SectionFileAdmin(admin.ModelAdmin):
     raw_id_fields = ("section",)
     list_display = (
         "id",
-        "section",
+        "section_id",
         "is_publish",
         "created_at",
     )
@@ -145,7 +145,7 @@ class SectionFileAdmin(admin.ModelAdmin):
     )
     list_display_links = (
         "id",
-        "section",
+        "section_id",
     )
     show_full_result_count = False
 
@@ -206,7 +206,7 @@ class LessonCourseAdmin(admin.ModelAdmin):
 class CertificateAdmin(admin.ModelAdmin):
     show_full_result_count = False
     list_display = (
-        "section",
+        "section_id",
         "student",
         "created_at",
     )
@@ -244,7 +244,7 @@ class CertificateAdmin(admin.ModelAdmin):
 class SectionScoreAdmin(admin.ModelAdmin):
     show_full_result_count = False
     list_display = (
-        "section",
+        "section_id",
         "score",
         "created_at",
     )
@@ -260,8 +260,8 @@ class SectionScoreAdmin(admin.ModelAdmin):
 class PresentAbsentAdmin(admin.ModelAdmin):
     show_full_result_count = False
     list_display = (
-        "section",
-        "student",
+        "section_id",
+        "student_id",
         "student_status",
         "created_at",
         "updated_at",
@@ -279,8 +279,8 @@ class PresentAbsentAdmin(admin.ModelAdmin):
 class SendSectionFileAdmin(admin.ModelAdmin):
     show_full_result_count = False
     list_display = (
-        "student",
-        "section_file",
+        "student_id",
+        "section_file_id",
         "created_at",
         "send_file_status",
     )
@@ -296,8 +296,8 @@ class SendSectionFileAdmin(admin.ModelAdmin):
 class StudentAccessSectionAdmin(admin.ModelAdmin):
     show_full_result_count = False
     list_display = (
-        "student",
-        "section",
+        "student_id",
+        "section_id",
         "get_section_name",
         "get_section_course_name",
         "is_access",
@@ -341,7 +341,7 @@ class StudentAccessSectionAdmin(admin.ModelAdmin):
 class OnlineLinkAdmin(admin.ModelAdmin):
     show_full_result_count = False
     list_display = (
-        "class_room",
+        "class_room_id",
         "is_publish",
         "created_at",
         "updated_at",
@@ -356,7 +356,7 @@ class SectionQuestion(admin.ModelAdmin):
     show_full_result_count = False
     list_display = (
         "question_title",
-        "section",
+        "section_id",
         "is_publish",
         "created_at",
     )
@@ -369,8 +369,8 @@ class SectionQuestion(admin.ModelAdmin):
 class AnswerQuestionAdmin(admin.ModelAdmin):
     show_full_result_count = False
     list_display = (
-        "student",
-        "section_question",
+        "student_id",
+        "section_question_id",
         "rate",
         "created_at",
     )
@@ -429,7 +429,7 @@ class CallLessonCourseAdmin(
 @admin.register(models.SignupCourse)
 class SignupCourseAdmin(admin.ModelAdmin):
     list_display = (
-        "course",
+        "course_id",
         "student_name",
         "phone_number",
         "created_at",
@@ -456,7 +456,7 @@ class CourseTypeModelAdmin(admin.ModelAdmin):
     show_full_result_count = False
     raw_id_fields = ("course",)
     list_display = (
-        "course",
+        "course_id",
         "id",
         "course_type",
         "price",
@@ -502,7 +502,7 @@ class CourseTypeModelAdmin(admin.ModelAdmin):
 class StudentEnrollmentAdmin(admin.ModelAdmin):
     show_full_result_count = False
     list_display = (
-        "student",
+        "student_id",
         "student_status",
         "created_at",
         "updated_at",
