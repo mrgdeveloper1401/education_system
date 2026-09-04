@@ -1081,6 +1081,7 @@ class CallLessonCourseViewSet(viewsets.ModelViewSet):
             lesson_course__is_active=True,
         ).only(
             "cancellation_alert",
+            "student_id",
             "call",
             "call_answering",
             "project",
@@ -1090,7 +1091,7 @@ class CallLessonCourseViewSet(viewsets.ModelViewSet):
             "created_at",
             "updated_at",
             "status",
-        )
+        ).order_by('-id')
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
