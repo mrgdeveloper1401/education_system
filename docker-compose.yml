@@ -66,6 +66,7 @@ services:
       - MAX_CLIENT_CONN=1000
       - DEFAULT_POOL_SIZE=50
       - AUTH_TYPE=scram-sha-256
+      - LISTEN_PORT=6432
     expose:
       - 6432
     depends_on:
