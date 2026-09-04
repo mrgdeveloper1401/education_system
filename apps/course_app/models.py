@@ -124,6 +124,38 @@ class Course(CreateMixin, UpdateMixin, SoftDeleteMixin):
     course_age = models.CharField(max_length=30, help_text="بازه سنی دوره", blank=True)
     order_number = models.PositiveIntegerField(null=True, blank=True)
 
+    @property
+    def _is_webp(self) -> bool:
+        return Path(self.course_image.name).suffix.lower() == ".webp"
+
+    def conv_img_into_webp(self, quality: int = 100):
+        if not self.course_image or self._is_webp:
+            return
+
+        buffer = io.BytesIO()
+        with PILImage.open(self.course_image) as img:
+            if getattr(img, "is_animated", False):
+                # گیف متحرک: باید همه فریم‌ها ذخیره بشن
+                img.save(buffer, format="WEBP", quality=quality, save_all=True)
+            else:
+                img = exif_transpose(img)
+                # حفظ کانال آلفا برای png و مشابهش
+                mode = "RGBA" if img.mode in ("RGBA", "LA", "P") else "RGB"
+                img.convert(mode).save(buffer, format="WEBP", quality=quality)
+        new_name = f"{Path(self.course_image.name).stem}.webp"
+        self.course_image.save(new_name, ContentFile(buffer.getvalue()), save=False)
+
+    def save(self, *args, **kwargs):
+        image_changed = True
+        if self.pk:
+            old = Course.objects.filter(pk=self.pk).only("course_image").first()
+            image_changed = old is None or old.image.name != self.course_image.name
+
+        if image_changed:
+            self.conv_img_into_webp()
+
+        return super().save(*args, **kwargs)
+
     class Meta:
         db_table = "course"
         ordering = ("id",)  # TODO, remove this and set in api
@@ -257,6 +289,37 @@ class Section(CreateMixin, UpdateMixin, SoftDeleteMixin):
         help_text=_("اگر تیک این مورد خورده باشد یعنی اخرین سکشن برای درس خواهد بود"),
     )
 
+    @property
+    def _is_webp(self) -> bool:
+        return Path(self.cover_image.name).suffix.lower() == ".webp"
+
+    def conv_img_into_webp(self, quality: int = 100):
+        if not self.cover_image or self._is_webp:
+            return
+
+        buffer = io.BytesIO()
+        with PILImage.open(self.cover_image) as img:
+            if getattr(img, "is_animated", False):
+                # گیف متحرک: باید همه فریم‌ها ذخیره بشن
+                img.save(buffer, format="WEBP", quality=quality, save_all=True)
+            else:
+                img = exif_transpose(img)
+                # حفظ کانال آلفا برای png و مشابهش
+                mode = "RGBA" if img.mode in ("RGBA", "LA", "P") else "RGB"
+                img.convert(mode).save(buffer, format="WEBP", quality=quality)
+        new_name = f"{Path(self.cover_image.name).stem}.webp"
+        self.cover_image.save(new_name, ContentFile(buffer.getvalue()), save=False)
+
+    def save(self, *args, **kwargs):
+        image_changed = True
+        if self.pk:
+            old = Section.objects.filter(pk=self.pk).only("cover_image").first()
+            image_changed = old is None or old.image.name != self.cover_image.name
+
+        if image_changed:
+            self.conv_img_into_webp()
+
+        return super().save(*args, **kwargs)
     class Meta:
         db_table = "course_section"
         ordering = ("id",)  # TODO, remove this and set in api
@@ -415,8 +478,9 @@ class CertificateTemplate(CreateMixin, UpdateMixin, SoftDeleteMixin):
         upload_to="certificate_template/%Y/%m/%d",
         validators=(max_upload_image_validator,),
         help_text=_("حداکثر اندازه سایز تمپلیت ۲ مگابایت باشد"),
-    )
+    ) # TODO, research better format
     is_active = models.BooleanField(default=True)
+
 
     class Meta:
         db_table = "certificate_template"
@@ -430,7 +494,7 @@ class Certificate(CreateMixin, UpdateMixin, SoftDeleteMixin):
         Student, on_delete=models.PROTECT, related_name="student_certificates"
     )
     unique_code = models.CharField(max_length=36, unique=True, blank=True, null=True)
-    qr_code = models.ImageField(upload_to="certificates/qr_codes/%Y/%m/%d/", blank=True)
+    qr_code = models.ImageField(upload_to="certificates/qr_codes/%Y/%m/%d/", blank=True) # TODO, research better format
     final_pdf = models.FileField(
         upload_to="certificates/pdf/%Y/%m/%d/", null=True, blank=True
     )

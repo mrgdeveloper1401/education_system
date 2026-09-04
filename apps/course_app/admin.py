@@ -154,8 +154,8 @@ class SectionFileAdmin(admin.ModelAdmin):
 class LessonCourseAdmin(admin.ModelAdmin):
     list_display = (
         "id",
-        "course",
-        "coach",
+        "course_id",
+        "coach_id",
         "is_active",
         "created_at",
         "progress",
@@ -177,7 +177,9 @@ class LessonCourseAdmin(admin.ModelAdmin):
     )
     list_display_links = (
         "id",
-        "course",
+        "course_id",
+        "coach_id",
+        "created_at"
     )
     inlines = (StudentEnrollmentInlineAdmin,)
     show_full_result_count = False
