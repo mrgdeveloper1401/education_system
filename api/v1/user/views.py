@@ -437,6 +437,7 @@ class UserNotificationViewSet(viewsets.ModelViewSet):
                 "char_link",
             )
             .select_related("user")
+            .order_by('-id')
         )
 
     def get_permissions(self):

@@ -329,7 +329,6 @@ class PrivateNotification(CreateMixin, UpdateMixin, SoftDeleteMixin):
     is_read = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ("id",)
         db_table = "private_notification"
         verbose_name = _("نوتیفیکیشن کاربر")
         verbose_name_plural = _("نوتیفیکیشن های کاربر")
