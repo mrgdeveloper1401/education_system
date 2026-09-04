@@ -65,11 +65,8 @@ class UserSerializer(serializers.ModelSerializer):
     confirm_password = serializers.CharField(
         write_only=True, style={"input_type": "password"}
     )
-    # image = Base64ImageField(required=False)
     city_name = serializers.SerializerMethodField()
     state_name = serializers.SerializerMethodField()
-    # student_referral_code = serializers.SerializerMethodField(allow_null=True)
-    referral_code = serializers.CharField(required=False)
 
     def validate(self, attrs):
         if attrs["password"] != attrs["confirm_password"]:
@@ -91,14 +88,6 @@ class UserSerializer(serializers.ModelSerializer):
     def get_state_name(self, obj):
         return obj.state.state_name if obj.state else None
 
-    # @extend_schema_field(serializers.CharField())
-    # def get_student_referral_code(self, obj):
-    #     user = self.context['request'].user
-    #     if hasattr(user, "student") and user.student:
-    #         return obj.student.referral_code
-    #     else:
-    #         return None
-
     class Meta:
         model = User
         exclude = (
@@ -113,6 +102,7 @@ class UserSerializer(serializers.ModelSerializer):
             "password": {"write_only": True, "style": {"input_type": "password"}},
             "confirm_password": {"write_only": True},
             "nation_code": {"required": False},
+            "referral_code": {'read_only': True}
         }
 
     def create(self, validated_data):

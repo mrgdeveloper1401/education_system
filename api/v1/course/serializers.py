@@ -206,27 +206,12 @@ class LessonCourseSerializer(serializers.ModelSerializer):
         return obj.coach.get_coach_name
 
     @extend_schema_field(serializers.IntegerField())
-    def get_progress_bar(self, obj):
-        # تعداد سکشن‌هایی که دانشجو نمره بالای 60 گرفته
-        passed_sections = StudentSectionScore.objects.filter(
-            student__user_id=self.context["request"].user.id,
-            section__course__lesson_course=obj,
-            score__gte=60,
-        ).count()
-
-        # تعداد کل سکشن‌های این دوره
-        total_sections = Section.objects.filter(
-            course__lesson_course=obj, is_publish=True
-        ).count()
-
-        # محاسبه درصد پیشرفت
-        if total_sections > 0:
-            progress_percentage = (passed_sections / total_sections) * 100
-            return round(progress_percentage, 2)  # گرد کردن به دو رقم اعشار
-        return 0
-
     def get_course_category(self, obj):
         return obj.course.category_id
+
+    @extend_schema_field(serializers.FloatField())
+    def get_progress_bar(self, obj):
+        return obj.calc_progress
 
 
 class ListCoachLessonCourseSerializer(serializers.ModelSerializer):
@@ -402,7 +387,7 @@ class CreateCoachPresentAbsentSerializer(serializers.Serializer):
     def create(self, validated_data):
         lst = []
         for item in validated_data["present_absent"]:
-            if PresentAbsent.objects.filter(
+            if PresentAbsent.objects.filter(  # TODO, better query
                 section=item["section"], student=item["student"]
             ).exists():
                 continue

@@ -1,3 +1,4 @@
+# TODO, add transaction on_commit in all signal
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
@@ -9,7 +10,7 @@ from .models import (
     CallLessonCourse,
     StudentEnrollment,
     StudentSectionScore,
-    SignupCourse,
+    SignupCourse, Section,
 )
 
 
@@ -115,3 +116,17 @@ def create_user_after_signup_course(sender, instance, created, **kwargs):
                         from_student=student.first(),
                         to_student=user.student,
                     )
+
+@receiver(post_save, sender=Section)
+def access_all_student(sender, instance, created, **kwargs):
+    if created:
+        all_students = StudentAccessSection.objects.values_list("student_id", flat=True).distinct()
+        lst = [
+            StudentAccessSection(
+                section_id=instance.id,
+                student_id=std,
+                is_access=False,
+            )
+            for std in all_students
+        ]
+        StudentAccessSection.objects.bulk_create(lst, ignore_conflicts=True, batch_size=300)

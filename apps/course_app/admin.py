@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.http import HttpRequest
 from treebeard.forms import movenodeform_factory
 from treebeard.admin import TreeAdmin
 from import_export.admin import ImportExportModelAdmin
@@ -6,14 +7,6 @@ from django.utils.translation import gettext_lazy as _
 
 from . import models
 from .models import StudentEnrollment
-
-
-class StudentEnrollmentInlineAdmin(
-    admin.TabularInline,
-):
-    model = StudentEnrollment
-    extra = 0
-    raw_id_fields = ("student",)
 
 
 @admin.register(
@@ -26,7 +19,6 @@ class CourseAdmin(ImportExportModelAdmin):
         "is_free",
         "id",
         "is_publish",
-        "is_free",
         "project_counter",
     )
     list_filter = (
@@ -34,12 +26,11 @@ class CourseAdmin(ImportExportModelAdmin):
         "is_free",
     )
     raw_id_fields = ("category",)
-    list_select_related = ("category",)
     search_fields = ("^course_name",)
     search_help_text = _("برای جست و جو میتوانید از نام دوره استفاده کنید")
     show_full_result_count = False
     list_per_page = 30
-    # filter_horizontal = ('plans',,)
+    list_display_links = ("id", "course_name")
 
 
 @admin.register(models.Category)
@@ -57,7 +48,6 @@ class CategoryTreeAdmin(TreeAdmin, ImportExportModelAdmin):
 @admin.register(models.Section)
 class SectionAdmin(admin.ModelAdmin):
     raw_id_fields = ("course",)
-    list_select_related = ("course",)
     list_display = (
         "id",
         "course_id",
@@ -156,6 +146,7 @@ class LessonCourseAdmin(admin.ModelAdmin):
         "id",
         "course_id",
         "coach_id",
+        "class_name",
         "is_active",
         "created_at",
         "progress",
@@ -171,35 +162,8 @@ class LessonCourseAdmin(admin.ModelAdmin):
         "coach",
     )
     list_per_page = 20
-    list_select_related = (
-        "course",
-        "coach",
-    )
-    list_display_links = (
-        "id",
-        "course_id",
-        "coach_id",
-        "created_at"
-    )
-    inlines = (StudentEnrollmentInlineAdmin,)
+    list_display_links = ("id", "course_id", "coach_id", "created_at", "class_name")
     show_full_result_count = False
-
-    def get_queryset(self, request):
-        return (
-            super()
-            .get_queryset(
-                request,
-            )
-            .only(
-                "course__course_name",
-                "is_active",
-                "created_at",
-                "progress",
-                "coach__coach_number",
-                "students",
-                "class_name",
-            )
-        )
 
 
 @admin.register(models.Certificate)
@@ -312,12 +276,14 @@ class StudentAccessSectionAdmin(admin.ModelAdmin):
     )
     search_fields = ("=student__student_number",)
     search_help_text = _("برای جست و جو میتوانید از شماره دانشجویی استفاده کنید")
+    list_select_related = ("section__course",)
+    list_display_links = ("student_id", 'section_id', 'get_section_name', 'get_section_course_name')
 
     def get_queryset(self, request):
         qs = super().get_queryset(
             request,
         )
-        qs = qs.select_related("student__user", "section__course__category").only(
+        qs = qs.only(
             "student__student_number",
             "section__title",
             "is_access",
@@ -331,11 +297,14 @@ class StudentAccessSectionAdmin(admin.ModelAdmin):
 
     def get_section_name(self, obj):
         return obj.section.title
-    get_section_name.short_description = 'عنوان سکشن'
+
+    get_section_name.short_description = "عنوان سکشن"
 
     def get_section_course_name(self, obj):
         return obj.section.course.course_name
-    get_section_course_name.short_description = 'نام دوره'
+
+    get_section_course_name.short_description = "نام دوره"
+
 
 @admin.register(models.OnlineLink)
 class OnlineLinkAdmin(admin.ModelAdmin):
@@ -503,14 +472,12 @@ class StudentEnrollmentAdmin(admin.ModelAdmin):
     show_full_result_count = False
     list_display = (
         "student_id",
+        "lesson_course_id",
         "student_status",
         "created_at",
         "updated_at",
     )
-    list_select_related = (
-        "student",
-        "lesson_course",
-    )
+    list_display_links = list_display
     list_per_page = 20
     list_filter = ("student_status",)
     raw_id_fields = (

@@ -1,4 +1,6 @@
 import io
+import secrets
+import string
 import uuid
 from pathlib import Path
 
@@ -19,6 +21,11 @@ from apps.account_app.validators import (
 )
 from apps.core_app.models import UpdateMixin, SoftDeleteMixin, CreateMixin, State, City
 
+
+# حذف کاراکترهای گیج‌کننده: O, 0, I, 1, L
+REFERRAL_ALPHABET = "".join(
+    c for c in (string.ascii_uppercase + string.digits) if c not in "0O1IL"
+)
 
 # TODO, move in file choices
 class Grade(models.TextChoices):
@@ -43,7 +50,9 @@ class User(
     mobile_phone = models.CharField(_("mobile phone"), max_length=15, unique=True)
     first_name = models.CharField(_("first name"), max_length=30, blank=True, null=True)
     last_name = models.CharField(_("last name"), max_length=30, blank=True, null=True)
-    email = models.EmailField(_("email address"), null=True, blank=True) # TODO, check duplicated email
+    email = models.EmailField(
+        _("email address"), null=True, blank=True
+    )  # TODO, check duplicated email
     is_staff = models.BooleanField(default=False)
     is_verified = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
@@ -90,6 +99,7 @@ class User(
     is_coach = models.BooleanField(_("به عنوان مربی"), default=False)
     birth_date = models.DateField(_("تاریخ نولد"), blank=True, null=True)
     bio = models.CharField(max_length=500, blank=True, null=True)
+    referral_code = models.CharField(max_length=10, blank=True, null=True, db_index=True)
 
     class Gender(models.TextChoices):
         MALE = "male", _("پسر")
@@ -149,8 +159,17 @@ class User(
         new_name = f"{Path(self.image.name).stem}.webp"
         self.image.save(new_name, ContentFile(buffer.getvalue()), save=False)
 
+    @property
+    def generate_referral_code(self):
+        code = "".join(secrets.choice(REFERRAL_ALPHABET) for _ in range(10))
+        while True:
+            if not User.objects.filter(referral_code=code).exists():
+                return code
+
     def save(self, *args, **kwargs):
         self.conv_img_into_webp()
+        if not self.referral_code:
+            self.referral_code = self.generate_referral_code
         return super().save(*args, **kwargs)
 
     class Meta:

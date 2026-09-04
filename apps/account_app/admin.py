@@ -33,6 +33,7 @@ class UserAdmin(ImportExportModelAdmin, BaseUserAdmin):
                     "address",
                     "grade",
                     "birth_date",
+                    "referral_code"
                 )
             },
         ),
@@ -93,7 +94,9 @@ class UserAdmin(ImportExportModelAdmin, BaseUserAdmin):
         "=mobile_phone",
         "=nation_code",
     )
-    search_help_text = _("برای جست و جو میتوانید از شماره موبایل یا کد ملی استفاده کنید")
+    search_help_text = _(
+        "برای جست و جو میتوانید از شماره موبایل یا کد ملی استفاده کنید"
+    )
     ordering = ("-created_at",)
     filter_horizontal = (
         "groups",
@@ -196,7 +199,9 @@ class StudentAdmin(admin.ModelAdmin):
     list_filter = ("created_at",)
     list_per_page = 20
     search_fields = ("=user__mobile_phone", "=student_number")
-    search_help_text = _("برای جست و جو میتوانید از شماره موبایل یا شماره دانش اموزی استفاده کنید")
+    search_help_text = _(
+        "برای جست و جو میتوانید از شماره موبایل یا شماره دانش اموزی استفاده کنید"
+    )
 
     def get_student_name(self, obj):
         return obj.user.get_full_name
@@ -223,7 +228,9 @@ class CoachAdmin(admin.ModelAdmin):
     raw_id_fields = ("user",)
     list_per_page = 20
     search_fields = ("=user__mobile_phone", "=coach_number")
-    search_help_text = _("برای جست و جو میتوانید از شماره موبایل یا کد مربی استفاده کنید")
+    search_help_text = _(
+        "برای جست و جو میتوانید از شماره موبایل یا کد مربی استفاده کنید"
+    )
 
     def get_coach_name(self, obj):
         return obj.user.get_full_name

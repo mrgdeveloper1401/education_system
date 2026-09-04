@@ -5,6 +5,7 @@ from uuid import uuid4
 from PIL.ImageOps import exif_transpose
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.postgres.fields import ArrayField
+from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.db import models
 from django.utils import timezone
@@ -103,7 +104,7 @@ class Category(MP_Node, CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 class Course(CreateMixin, UpdateMixin, SoftDeleteMixin):
     category = models.ForeignKey(
-        Category, related_name="course_category", on_delete=models.CASCADE
+        Category, related_name="course_category", on_delete=models.DO_NOTHING
     )
     course_name = models.CharField(max_length=100)
     course_description = models.TextField()
@@ -168,7 +169,7 @@ class Course(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 class CourseTypeModel(CreateMixin, UpdateMixin, SoftDeleteMixin):
     course = models.ForeignKey(
-        Course, on_delete=models.CASCADE, related_name="course_type_model"
+        Course, on_delete=models.DO_NOTHING, related_name="course_type_model"
     )
     price = models.FloatField()
     description = models.CharField(max_length=300, blank=True)
@@ -212,11 +213,11 @@ class CourseTypeModel(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 class LessonCourse(CreateMixin, UpdateMixin, SoftDeleteMixin):
     course = models.ForeignKey(
-        Course, on_delete=models.CASCADE, related_name="lesson_course"
+        Course, on_delete=models.DO_NOTHING, related_name="lesson_course"
     )
     class_name = models.CharField(help_text=_("نام کلاس"))
     coach = models.ForeignKey(
-        Coach, on_delete=models.CASCADE, related_name="coach_less_course"
+        Coach, on_delete=models.DO_NOTHING, related_name="coach_less_course"
     )
     students = models.ManyToManyField(
         Student, related_name="student_lesson_course", through="StudentEnrollment"
@@ -238,12 +239,14 @@ class LessonCourse(CreateMixin, UpdateMixin, SoftDeleteMixin):
         db_table = "lesson_course"
 
 
-class StudentEnrollment(CreateMixin, UpdateMixin, SoftDeleteMixin):
+class StudentEnrollment(CreateMixin, UpdateMixin):
     student = models.ForeignKey(
-        Student, on_delete=models.CASCADE, related_name="student_enrollment"
+        Student, on_delete=models.DO_NOTHING, related_name="student_enrollment"
     )
     lesson_course = models.ForeignKey(
-        LessonCourse, on_delete=models.CASCADE, related_name="lesson_course_enrollment"
+        LessonCourse,
+        on_delete=models.DO_NOTHING,
+        related_name="lesson_course_enrollment",
     )
     student_status = models.CharField(
         choices=StudentStatusEnum.choices,
@@ -252,20 +255,29 @@ class StudentEnrollment(CreateMixin, UpdateMixin, SoftDeleteMixin):
         blank=True,
     )
 
-    def save(self, *args, **kwargs):
-        # print(self.pk)
-        # check student dont add in same class
+    def clean(self):
         if (
             self.pk is None
             and StudentEnrollment.objects.filter(
-                student=self.student,
-                lesson_course=self.lesson_course,
-            )
-            .only("id")
-            .exists()
+                student_id=self.student_id, lesson_course_id=self.lesson_course_id
+            ).exists()
         ):
-            raise exceptions.ValidationError({"student": "obj already exists"})
-        return super().save(*args, **kwargs)
+            raise ValidationError("student enrollment already exists")
+
+    # def save(self, *args, **kwargs): # TODO, move save into serializer
+    #     # print(self.pk)
+    #     # check student dont add in same class
+    #     if (
+    #         self.pk is None
+    #         and StudentEnrollment.objects.filter(
+    #             student=self.student,
+    #             lesson_course=self.lesson_course,
+    #         )
+    #         .only("id")
+    #         .exists()
+    #     ):
+    #         raise exceptions.ValidationError({"student": "obj already exists"})
+    #     return super().save(*args, **kwargs)
 
     class Meta:
         db_table = "lesson_course_students"
@@ -274,7 +286,7 @@ class StudentEnrollment(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 class Section(CreateMixin, UpdateMixin, SoftDeleteMixin):
     course = models.ForeignKey(
-        Course, on_delete=models.CASCADE, related_name="sections"
+        Course, on_delete=models.DO_NOTHING, related_name="sections"
     )
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
@@ -320,6 +332,7 @@ class Section(CreateMixin, UpdateMixin, SoftDeleteMixin):
             self.conv_img_into_webp()
 
         return super().save(*args, **kwargs)
+
     class Meta:
         db_table = "course_section"
         ordering = ("id",)  # TODO, remove this and set in api
@@ -329,7 +342,7 @@ class Section(CreateMixin, UpdateMixin, SoftDeleteMixin):
 class SectionVideo(CreateMixin, UpdateMixin, SoftDeleteMixin):
     title = models.CharField(max_length=50, help_text=_("عنوان"), null=True)
     section = models.ForeignKey(
-        Section, on_delete=models.CASCADE, related_name="section_videos"
+        Section, on_delete=models.DO_NOTHING, related_name="section_videos"
     )
     video = models.FileField(
         upload_to="section_video/%Y/%m/%d",
@@ -346,7 +359,7 @@ class SectionVideo(CreateMixin, UpdateMixin, SoftDeleteMixin):
 class SectionFile(CreateMixin, UpdateMixin, SoftDeleteMixin):
     title = models.CharField(help_text=_("عنوان"), max_length=100, null=True)
     section = models.ForeignKey(
-        Section, on_delete=models.CASCADE, related_name="section_files"
+        Section, on_delete=models.DO_NOTHING, related_name="section_files"
     )
     zip_file = models.FileField(
         upload_to="section_file/%Y/%m/%d",
@@ -366,16 +379,16 @@ class SectionFile(CreateMixin, UpdateMixin, SoftDeleteMixin):
         db_table = "course_section_file"
 
 
-class StudentAccessSection(CreateMixin, UpdateMixin, SoftDeleteMixin):
+class StudentAccessSection(CreateMixin, UpdateMixin):
     student = models.ForeignKey(
         Student,
-        on_delete=models.CASCADE,
+        on_delete=models.DO_NOTHING,
         related_name="student_access_section",
         limit_choices_to={"is_active": True},
     )
     section = models.ForeignKey(
         Section,
-        on_delete=models.CASCADE,
+        on_delete=models.DO_NOTHING,
         related_name="student_section",
         limit_choices_to={"is_publish": True},
     )
@@ -388,13 +401,13 @@ class StudentAccessSection(CreateMixin, UpdateMixin, SoftDeleteMixin):
 class PresentAbsent(CreateMixin, UpdateMixin):
     section = models.ForeignKey(
         Section,
-        on_delete=models.CASCADE,
+        on_delete=models.DO_NOTHING,
         related_name="section_present_absent",
         limit_choices_to={"is_publish": True},
     )
     student = models.ForeignKey(
         Student,
-        on_delete=models.CASCADE,
+        on_delete=models.DO_NOTHING,
         related_name="student_present_absent",
         limit_choices_to={"is_active": True},
     )
@@ -413,12 +426,12 @@ class PresentAbsent(CreateMixin, UpdateMixin):
 
 class StudentSectionScore(CreateMixin, UpdateMixin, SoftDeleteMixin):
     section = models.ForeignKey(
-        Section, on_delete=models.CASCADE, related_name="section_score"
+        Section, on_delete=models.DO_NOTHING, related_name="section_score"
     )
     score = models.FloatField(validators=[MinValueValidator(0), MaxValueValidator(100)])
     student = models.ForeignKey(
         Student,
-        on_delete=models.CASCADE,
+        on_delete=models.DO_NOTHING,
         related_name="student_section_score",
         null=True,
     )
@@ -429,10 +442,10 @@ class StudentSectionScore(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 class SendSectionFile(CreateMixin, UpdateMixin, SoftDeleteMixin):
     student = models.ForeignKey(
-        Student, on_delete=models.CASCADE, related_name="send_section_files"
+        Student, on_delete=models.DO_NOTHING, related_name="send_section_files"
     )
     section_file = models.ForeignKey(
-        SectionFile, on_delete=models.CASCADE, related_name="section_files"
+        SectionFile, on_delete=models.DO_NOTHING, related_name="section_files"
     )
     send_file_status = models.CharField(
         choices=SendFileChoices.choices,
@@ -478,9 +491,8 @@ class CertificateTemplate(CreateMixin, UpdateMixin, SoftDeleteMixin):
         upload_to="certificate_template/%Y/%m/%d",
         validators=(max_upload_image_validator,),
         help_text=_("حداکثر اندازه سایز تمپلیت ۲ مگابایت باشد"),
-    ) # TODO, research better format
+    )  # TODO, research better format
     is_active = models.BooleanField(default=True)
-
 
     class Meta:
         db_table = "certificate_template"
@@ -488,13 +500,15 @@ class CertificateTemplate(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 class Certificate(CreateMixin, UpdateMixin, SoftDeleteMixin):
     section = models.ForeignKey(
-        Section, on_delete=models.CASCADE, related_name="section_certificates"
+        Section, on_delete=models.DO_NOTHING, related_name="section_certificates"
     )
     student = models.ForeignKey(
         Student, on_delete=models.PROTECT, related_name="student_certificates"
     )
     unique_code = models.CharField(max_length=36, unique=True, blank=True, null=True)
-    qr_code = models.ImageField(upload_to="certificates/qr_codes/%Y/%m/%d/", blank=True) # TODO, research better format
+    qr_code = models.ImageField(
+        upload_to="certificates/qr_codes/%Y/%m/%d/", blank=True
+    )  # TODO, research better format
     final_pdf = models.FileField(
         upload_to="certificates/pdf/%Y/%m/%d/", null=True, blank=True
     )
@@ -512,10 +526,10 @@ class Certificate(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 class Comment(MP_Node, CreateMixin, UpdateMixin, SoftDeleteMixin):
     user = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name="user_comment"
+        User, on_delete=models.DO_NOTHING, related_name="user_comment"
     )
     category = models.ForeignKey(
-        Category, on_delete=models.CASCADE, related_name="category_comments"
+        Category, on_delete=models.DO_NOTHING, related_name="category_comments"
     )
     comment_body = models.TextField(_("متن کامنت"))
     is_publish = models.BooleanField(default=True)
@@ -527,7 +541,7 @@ class Comment(MP_Node, CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 class OnlineLink(CreateMixin, UpdateMixin, SoftDeleteMixin):
     class_room = models.ForeignKey(
-        LessonCourse, on_delete=models.CASCADE, related_name="online_link"
+        LessonCourse, on_delete=models.DO_NOTHING, related_name="online_link"
     )
     link = models.URLField()
     is_publish = models.BooleanField(default=True)
@@ -548,7 +562,7 @@ class SectionQuestion(CreateMixin, UpdateMixin, SoftDeleteMixin):
     question_title = models.CharField(max_length=255, null=True)
     section = models.ForeignKey(
         Section,
-        on_delete=models.CASCADE,
+        on_delete=models.DO_NOTHING,
         related_name="section_question",
         limit_choices_to={"is_publish": True},
     )
@@ -560,10 +574,10 @@ class SectionQuestion(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 class AnswerQuestion(CreateMixin, UpdateMixin, SoftDeleteMixin):
     student = models.ForeignKey(
-        Student, on_delete=models.CASCADE, related_name="student_poll_answer"
+        Student, on_delete=models.DO_NOTHING, related_name="student_poll_answer"
     )
     section_question = models.ForeignKey(
-        SectionQuestion, on_delete=models.CASCADE, related_name="section_question"
+        SectionQuestion, on_delete=models.DO_NOTHING, related_name="section_question"
     )
     rate = models.CharField(choices=RateChoices.choices)
 
@@ -573,7 +587,7 @@ class AnswerQuestion(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 class CallLessonCourse(CreateMixin, UpdateMixin, SoftDeleteMixin):
     lesson_course = models.ForeignKey(
-        LessonCourse, on_delete=models.CASCADE, related_name="call"
+        LessonCourse, on_delete=models.DO_NOTHING, related_name="call"
     )
     call = models.CharField(max_length=50, help_text=_("تماس"))
     status = models.CharField(
@@ -585,7 +599,7 @@ class CallLessonCourse(CreateMixin, UpdateMixin, SoftDeleteMixin):
     result_call = models.TextField(help_text=_("نتیجه مکالمه"))
     cancellation_alert = models.BooleanField(default=False, help_text=_("هشدار انصراف"))
     student = models.ForeignKey(
-        Student, on_delete=models.CASCADE, related_name="student_call", null=True
+        Student, on_delete=models.DO_NOTHING, related_name="student_call", null=True
     )
 
     class Meta:
@@ -594,7 +608,7 @@ class CallLessonCourse(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 class SignupCourse(CreateMixin, UpdateMixin, SoftDeleteMixin):
     course = models.ForeignKey(
-        Course, on_delete=models.CASCADE, related_name="course_signup"
+        Course, on_delete=models.DO_NOTHING, related_name="course_signup"
     )
     student_name = models.CharField(
         max_length=120, help_text="نام و نام خوادگی داشن اموز"

@@ -1,4 +1,16 @@
-from django.db.models import Prefetch
+from django.db.models import (
+    Prefetch,
+    OuterRef,
+    Count,
+    Subquery,
+    IntegerField,
+    Value,
+    Case,
+    F,
+    FloatField,
+    When,
+)
+from django.db.models.functions import Coalesce, Round, Cast
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, OpenApiParameter, extend_schema_view
@@ -91,19 +103,59 @@ class PurchasesViewSet(viewsets.ReadOnlyModelViewSet):
         return super().get_permissions()
 
     def get_queryset(self):
-        # use filter query in through model
+        # شناسه‌های کلاس‌های دانشجو
         enrollments = StudentEnrollment.objects.filter(
             student__user_id=self.request.user.id,
             student_status=StudentStatusEnum.active,
-        ).only("id")
+        ).values_list("lesson_course_id", flat=True)
 
-        lesson_course_ids = enrollments.values_list(
-            "lesson_course_id", flat=True
-        )  # example is <SoftDeleteQuerySet [2]>
+        # ساب‌کوئری برای تعداد کل سکشن‌های منتشرشده‌ی هر دوره
+        total_sections_subquery = (
+            Section.objects.filter(course_id=OuterRef("course_id"), is_publish=True)
+            .values("course_id")
+            .annotate(cnt=Count("id"))
+            .values("cnt")
+        )
 
+        # ساب‌کوئری برای سکشن‌های پاس‌شده دانشجو (نمره بالای ۶۰) در این دوره
+        passed_sections_subquery = (
+            StudentSectionScore.objects.filter(
+                student__user_id=self.request.user.id,
+                section__course_id=OuterRef("course_id"),
+                score__gte=60,
+            )
+            .values("section__course_id")
+            .annotate(cnt=Count("id"))
+            .values("cnt")
+        )
         query = (
             LessonCourse.objects.select_related("course", "coach__user")
-            .filter(id__in=lesson_course_ids, is_active=True)
+            .filter(id__in=enrollments, is_active=True)
+            .annotate(
+                total_sections_count=Coalesce(
+                    Subquery(total_sections_subquery, output_field=IntegerField()),
+                    Value(0),
+                ),
+                passed_sections_count=Coalesce(
+                    Subquery(passed_sections_subquery, output_field=IntegerField()),
+                    Value(0),
+                ),
+            )
+            .annotate(
+                calc_progress=Case(
+                    When(
+                        total_sections_count__gt=0,
+                        then=Round(
+                            Cast(F("passed_sections_count"), FloatField())
+                            * 100
+                            / Cast(F("total_sections_count"), FloatField()),
+                            2
+                        ),
+                    ),
+                    default=Value(0.0),
+                    output_field=FloatField()
+                )
+            )
             .only(
                 "course__course_name",
                 "course__course_image",
@@ -115,23 +167,9 @@ class PurchasesViewSet(viewsets.ReadOnlyModelViewSet):
                 "course__category_id",
             )
         )
-        # if std_enrollment:
-        #     return query
-        # return None
         return query
 
-    # def filter_queryset(self, queryset):
-    #     class_name = self.request.query_params.get("class_name") # for use search
-    #     progress_lesson = self.request.query_params.get("progress_lesson") # for use search
-    #
-    #     if class_name and progress_lesson:
-    #         queryset = queryset.filter(class_name__icontains=class_name, progress__exact=progress_lesson)
-    #     elif class_name:
-    #         queryset = queryset.filter(class_name__icontains=class_name)
-    #     elif progress_lesson:
-    #         queryset = queryset.filter(progress__exact=progress_lesson)
-    #     return queryset
-
+    # TODO, move all action decorator into separated view
     @extend_schema(
         responses={200: serializers.StudentAccessSectionSerializer(many=True)}
     )
@@ -172,11 +210,11 @@ class PurchasesViewSet(viewsets.ReadOnlyModelViewSet):
             .first()
         )
 
-        # if not section:
-        #     raise exceptions.NotFound()
-        #
-        # if section.is_access is False and request.user.student:
-        #     raise exceptions.PermissionDenied("you do not view this section")
+        if not section:
+            raise exceptions.NotFound()
+
+        if section.is_access is False and request.user.student:
+            raise exceptions.PermissionDenied("you do not view this section")
 
         serializer = serializers.StudentAccessSectionDetailSerializer(section)
         return response.Response(serializer.data)
@@ -594,42 +632,7 @@ class CoachLessonCourseViewSet(viewsets.ReadOnlyModelViewSet):
                 "course__category_id",
             )
         )
-        # return query
 
-        # if "pk" in self.kwargs:
-        #     query = query.prefetch_related(
-        #         Prefetch("students",
-        #                  queryset=Student.objects.select_related("user").only("user__first_name", "user__last_name"))
-        #     )
-
-        # class_name = self.request.query_params.get("class_name")
-        # progress_lesson = self.request.query_params.get("progress_lesson")
-        #
-        # if class_name and progress_lesson:
-        #     query = query.filter(class_name__icontains=class_name, progress__exact=progress_lesson)
-        # if class_name:
-        #     query = query.filter(class_name__icontains=class_name)
-        # if progress_lesson:
-        #     query = query.filter(progress__exact=progress_lesson)
-        # return query
-
-    # @extend_schema(
-    #     tags=['api_coach_course'],
-    #     parameters=[
-    #         OpenApiParameter(
-    #             name="class_name",
-    #             type=OpenApiTypes.STR,
-    #             location=OpenApiParameter.QUERY,
-    #             description="The name of the purchase.",
-    #         ),
-    #         OpenApiParameter(
-    #             name="progress_lesson",
-    #             type=OpenApiTypes.STR,
-    #             location=OpenApiParameter.QUERY,
-    #             description="The name of the progress lesson.",
-    #         )
-    #     ]
-    # )
     @extend_schema(tags=["api_coach_course"])
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
