@@ -917,16 +917,10 @@ class CoachLessonCourseViewSet(viewsets.ReadOnlyModelViewSet):
         file_type = request.query_params.get("file_type")
         file_status = request.query_params.get("file_status")
 
-        if file_type and file_status:
-            query = query.filter(
-                section_file__file_type=file_type, send_file_status__exact=file_status
-            )
-        elif file_status:
-            query = query.filter(send_file_status__exact=file_status)
-        elif file_type:
+        if file_status:
+            query = query.filter(send_file_status=file_status)
+        if file_type:
             query = query.filter(section_file__file_type=file_type)
-        else:
-            query = query
 
         serializer = serializers.CoachStudentSendFilesSerializer(query, many=True)
         return response.Response(serializer.data)
