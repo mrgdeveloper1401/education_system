@@ -591,12 +591,10 @@ class CallLessonCourseSerializer(serializers.ModelSerializer):
         )
 
     def validate(self, attrs):
-        student_lesson_course = LessonCourse.objects.filter(
-            students__exact=attrs["student"], id=self.context["lesson_course_pk"]
-        )
+        student_lesson_course = LessonCourse.objects.filter(id=self.context["lesson_course_pk"]).only("id")
 
         if not student_lesson_course:
-            raise exceptions.NotFound()
+            raise exceptions.NotFound(detail='lesson course not found', code='lesson_course_not_found')
 
         return attrs
 
