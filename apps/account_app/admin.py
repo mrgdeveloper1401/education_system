@@ -91,11 +91,9 @@ class UserAdmin(ImportExportModelAdmin, BaseUserAdmin):
     list_filter = ("is_staff", "is_superuser", "is_active", "is_coach")
     search_fields = (
         "=mobile_phone",
-        "^first_name",
-        "^last_name",
-        "=email",
         "=nation_code",
     )
+    search_help_text = _("برای جست و جو میتوانید از شماره موبایل یا کد ملی استفاده کنید")
     ordering = ("-created_at",)
     filter_horizontal = (
         "groups",
@@ -124,6 +122,7 @@ class StateAdmin(ImportExportModelAdmin):
     show_full_result_count = False
     list_display = ("id", "state_name")
     search_fields = ("=state_name",)
+    search_help_text = _("برای جست و جو میتوانید از نام استان استفاده کنید")
 
 
 @admin.register(models.City)
@@ -132,6 +131,7 @@ class CityAdmin(ImportExportModelAdmin):
     raw_id_fields = ("state",)
     list_display = ("id", "state", "city")
     search_fields = ("=city",)
+    search_help_text = _("برای جست و جو میتوانید از نام شهر استفاده کنید")
     list_display_links = ("id", "state", "city")
 
 
@@ -155,6 +155,7 @@ class TicketRoomAdmin(admin.ModelAdmin):
     list_select_related = ("user",)
     list_editable = ("is_active", "is_close")
     search_fields = ("^title_room",)
+    search_help_text = _("برای جست و جو میتوانید از عنوان چت روم تیکت استفاده کنید")
     list_display_links = ("id", "user")
 
     def get_queryset(self, request):
@@ -195,6 +196,7 @@ class StudentAdmin(admin.ModelAdmin):
     list_filter = ("created_at",)
     list_per_page = 20
     search_fields = ("=user__mobile_phone", "=student_number")
+    search_help_text = _("برای جست و جو میتوانید از شماره موبایل یا شماره دانش اموزی استفاده کنید")
 
     def get_student_name(self, obj):
         return obj.user.get_full_name
@@ -221,6 +223,7 @@ class CoachAdmin(admin.ModelAdmin):
     raw_id_fields = ("user",)
     list_per_page = 20
     search_fields = ("=user__mobile_phone", "=coach_number")
+    search_help_text = _("برای جست و جو میتوانید از شماره موبایل یا کد مربی استفاده کنید")
 
     def get_coach_name(self, obj):
         return obj.user.get_full_name

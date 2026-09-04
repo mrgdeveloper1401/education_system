@@ -36,6 +36,9 @@ class CourseAdmin(ImportExportModelAdmin):
     raw_id_fields = ("category",)
     list_select_related = ("category",)
     search_fields = ("^course_name",)
+    search_help_text = _("برای جست و جو میتوانید از نام دوره استفاده کنید")
+    show_full_result_count = False
+    list_per_page = 30
     # filter_horizontal = ('plans',,)
 
 
@@ -48,6 +51,7 @@ class CategoryTreeAdmin(TreeAdmin, ImportExportModelAdmin):
         "category_name",
     )
     list_display_links = ("category_name",)
+    show_full_result_count = False
 
 
 @admin.register(models.Section)
@@ -66,10 +70,12 @@ class SectionAdmin(admin.ModelAdmin):
     )
     list_per_page = 20
     search_fields = ("^title",)
+    search_help_text = _("برای جست و جو میتوانید از عنوان یا همون تایتیل استفاده کنید")
     list_display_links = (
         "id",
         "course",
     )
+    show_full_result_count = False
     list_editable = ("is_publish",)
 
 
@@ -88,15 +94,18 @@ class CommentAdmin(TreeAdmin):
     )
     list_filter = ("is_publish",)
     search_fields = ("=user__mobile_phone",)
+    search_help_text = _("برای جست و جو میتوانید از شماره موبایل استفاده کنید")
     form = movenodeform_factory(
         models.Comment,
     )
     list_per_page = 20
+    show_full_result_count = False
 
 
 @admin.register(models.SectionVideo)
 class SectionVideoAdmin(admin.ModelAdmin):
     raw_id_fields = ("section",)
+    show_full_result_count = False
     list_display = (
         "section",
         "is_publish",
@@ -138,6 +147,7 @@ class SectionFileAdmin(admin.ModelAdmin):
         "id",
         "section",
     )
+    show_full_result_count = False
 
 
 @admin.register(models.LessonCourse)
@@ -155,6 +165,7 @@ class LessonCourseAdmin(admin.ModelAdmin):
         "progress",
     )
     search_fields = ("=course__course_name",)
+    search_help_text = _("برای جست و جو میتوانید از نام دوره استفاده کنید")
     raw_id_fields = (
         "course",
         "coach",
@@ -168,8 +179,8 @@ class LessonCourseAdmin(admin.ModelAdmin):
         "id",
         "course",
     )
-    search_help_text = "برای جست و جو از نام دوره استفاده کنید"
     inlines = (StudentEnrollmentInlineAdmin,)
+    show_full_result_count = False
 
     def get_queryset(self, request):
         return (
@@ -191,6 +202,7 @@ class LessonCourseAdmin(admin.ModelAdmin):
 
 @admin.register(models.Certificate)
 class CertificateAdmin(admin.ModelAdmin):
+    show_full_result_count = False
     list_display = (
         "section",
         "student",
@@ -228,6 +240,7 @@ class CertificateAdmin(admin.ModelAdmin):
 
 @admin.register(models.StudentSectionScore)
 class SectionScoreAdmin(admin.ModelAdmin):
+    show_full_result_count = False
     list_display = (
         "section",
         "score",
@@ -243,6 +256,7 @@ class SectionScoreAdmin(admin.ModelAdmin):
 
 @admin.register(models.PresentAbsent)
 class PresentAbsentAdmin(admin.ModelAdmin):
+    show_full_result_count = False
     list_display = (
         "section",
         "student",
@@ -261,6 +275,7 @@ class PresentAbsentAdmin(admin.ModelAdmin):
 
 @admin.register(models.SendSectionFile)
 class SendSectionFileAdmin(admin.ModelAdmin):
+    show_full_result_count = False
     list_display = (
         "student",
         "section_file",
@@ -277,6 +292,7 @@ class SendSectionFileAdmin(admin.ModelAdmin):
 
 @admin.register(models.StudentAccessSection)
 class StudentAccessSectionAdmin(admin.ModelAdmin):
+    show_full_result_count = False
     list_display = (
         "student",
         "section",
@@ -293,6 +309,7 @@ class StudentAccessSectionAdmin(admin.ModelAdmin):
         "section",
     )
     search_fields = ("=student__student_number",)
+    search_help_text = _("برای جست و جو میتوانید از شماره دانشجویی استفاده کنید")
 
     def get_queryset(self, request):
         qs = super().get_queryset(
@@ -312,13 +329,15 @@ class StudentAccessSectionAdmin(admin.ModelAdmin):
 
     def get_section_name(self, obj):
         return obj.section.title
+    get_section_name.short_description = 'عنوان سکشن'
 
     def get_section_course_name(self, obj):
         return obj.section.course.course_name
-
+    get_section_course_name.short_description = 'نام دوره'
 
 @admin.register(models.OnlineLink)
 class OnlineLinkAdmin(admin.ModelAdmin):
+    show_full_result_count = False
     list_display = (
         "class_room",
         "is_publish",
@@ -332,6 +351,7 @@ class OnlineLinkAdmin(admin.ModelAdmin):
 
 @admin.register(models.SectionQuestion)
 class SectionQuestion(admin.ModelAdmin):
+    show_full_result_count = False
     list_display = (
         "question_title",
         "section",
@@ -345,6 +365,7 @@ class SectionQuestion(admin.ModelAdmin):
 
 @admin.register(models.AnswerQuestion)
 class AnswerQuestionAdmin(admin.ModelAdmin):
+    show_full_result_count = False
     list_display = (
         "student",
         "section_question",
@@ -364,6 +385,7 @@ class AnswerQuestionAdmin(admin.ModelAdmin):
 class CallLessonCourseAdmin(
     admin.ModelAdmin,
 ):
+    show_full_result_count = False
     lesson_course = (
         "call",
         "status",
@@ -372,6 +394,7 @@ class CallLessonCourseAdmin(
     )
     list_filter = ("cancellation_alert",)
     search_fields = ("=status",)
+    search_help_text = _("برای جست و جو میتوانید از وضعیت استفاده کنید")
     list_per_page = 20
     raw_id_fields = (
         "lesson_course",
@@ -410,9 +433,11 @@ class SignupCourseAdmin(admin.ModelAdmin):
         "created_at",
     )
     search_fields = ("^student_name",)
+    search_help_text = _("برای جست و جو میتوانید از نام دانشجویی استفاده کنید")
     list_per_page = 20
     raw_id_fields = ("course",)
     list_select_related = ("course",)
+    show_full_result_count = False
 
     def get_queryset(self, request):
         return (
@@ -426,6 +451,7 @@ class SignupCourseAdmin(admin.ModelAdmin):
 
 @admin.register(models.CourseTypeModel)
 class CourseTypeModelAdmin(admin.ModelAdmin):
+    show_full_result_count = False
     raw_id_fields = ("course",)
     list_display = (
         "course",
@@ -472,6 +498,7 @@ class CourseTypeModelAdmin(admin.ModelAdmin):
 
 @admin.register(models.StudentEnrollment)
 class StudentEnrollmentAdmin(admin.ModelAdmin):
+    show_full_result_count = False
     list_display = (
         "student",
         "student_status",
@@ -507,6 +534,7 @@ class StudentEnrollmentAdmin(admin.ModelAdmin):
 
 @admin.register(models.CertificateTemplate)
 class CertificateTemplateAdmin(admin.ModelAdmin):
+    show_full_result_count = False
     list_display = (
         "template_image",
         "is_active",

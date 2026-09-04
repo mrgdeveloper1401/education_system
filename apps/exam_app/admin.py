@@ -27,6 +27,7 @@ class ExamAdmin(admin.ModelAdmin):
     search_help_text = _("برای جست و جو میتوانید از نام ازمون استفاده کنید")
     filter_horizontal = ("user_access",)
     list_editable = ("is_active",)
+    show_full_result_count = False
 
     def get_queryset(self, request):
         return (
@@ -50,6 +51,7 @@ class ExamAdmin(admin.ModelAdmin):
 @admin.register(models.Question)
 class QuestionAdmin(admin.ModelAdmin):
     raw_id_fields = ("exam",)
+    show_full_result_count = False
     list_display = (
         "exam",
         "exam_id",
@@ -101,6 +103,7 @@ class ParticipationAdmin(admin.ModelAdmin):
     )
     list_editable = ("is_access",)
     list_filter = ("is_access",)
+    show_full_result_count = False
 
     def get_queryset(self, request):
         return (
@@ -130,6 +133,7 @@ class ChoiceAdmin(admin.ModelAdmin):
     search_fields = ("=question__name",)
     search_help_text = _("برای جست و جو میتوانید فیلد سوال استفاده کنید")
     list_select_related = ("question",)
+    show_full_result_count = False
 
 
 @admin.register(models.Answer)
@@ -138,6 +142,8 @@ class AnswerAdmin(admin.ModelAdmin):
     filter_horizontal = ("selected_choices",)
     list_display = ("participation", "user", "given_score", "created_at")
     list_select_related = ("participation", "question", "user")
+    list_per_page = 30
+    show_full_result_count = False
 
     def get_queryset(self, request):
         return (

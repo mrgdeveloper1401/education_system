@@ -7,6 +7,7 @@ from .models import SitemapEntry, CourseSiteInformation, Image
 class SitemapEntryAdmin(admin.ModelAdmin):
     list_display = ("id", "last_modified", "priority")
     list_per_page = 20
+    show_full_result_count = False
 
     def get_queryset(self, request):
         return (
@@ -31,6 +32,7 @@ class CourseSiteInformationAdmin(admin.ModelAdmin):
         "id",
     )
     list_per_page = 20
+    show_full_result_count = False
 
     def get_queryset(self, request):
         return (
@@ -53,6 +55,7 @@ class ImageAdmin(admin.ModelAdmin):
     )
     list_display_links = ("title",)
     list_per_page = 20
+    show_full_result_count = False
 
     def get_queryset(self, request):
         return super().get_queryset(request).defer("is_deleted", "deleted_at")

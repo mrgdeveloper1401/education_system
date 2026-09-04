@@ -30,6 +30,7 @@ class SubscriptionAdmin(admin.ModelAdmin):
         (_("Dates"), {"fields": ("created_at", "updated_at", "end_date")}),
         (_("Status"), {"fields": ("status", "auto_renew", "price", "coupon")}),
     )
+    show_full_result_count = False
 
     # def status_display(self, obj):
     #     status_colors = {
@@ -72,6 +73,7 @@ class PaymentSubscriptionAdmin(admin.ModelAdmin):
     list_display = ("subscription", "id", "created_at")
     list_per_page = 20
     raw_id_fields = ("subscription",)
+    show_full_result_count = False
 
 
 @admin.register(PaymentVerify)
@@ -80,6 +82,7 @@ class PaymentVerifyAdmin(admin.ModelAdmin):
     list_select_related = ("user",)
     list_display = ("user", "created_at")
     raw_id_fields = ("user",)
+    show_full_result_count = False
 
     def get_queryset(self, request):
         return (

@@ -12,6 +12,7 @@ class OrderAdmin(admin.ModelAdmin):
     search_help_text = "برای جست و جو میتوانید از نام دور کنید"
     list_select_related = ("course",)
     raw_id_fields = ("course",)
+    show_full_result_count = False
 
     def get_queryset(self, request):
         return (
@@ -41,6 +42,7 @@ class CourseSignUpAdmin(admin.ModelAdmin):
     list_per_page = 20
     raw_id_fields = ("course",)
     search_help_text = _("برای جست و جو میتوانید از شماره موبایل استفاده کنید")
+    show_full_result_count = False
 
     def get_queryset(self, request):
         return (

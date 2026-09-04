@@ -17,6 +17,7 @@ class DiscountAdmin(admin.ModelAdmin):
         "created_at",
     )
     list_editable = ("is_active", "percent")
+    show_full_result_count = False
 
     def get_queryset(self, request):
         return (
@@ -42,6 +43,7 @@ class CouponAdmin(admin.ModelAdmin):
     search_fields = ("=code",)
     search_help_text = _("برای سرچ کردن میتوانید کد مورد نظر رو سرچ کنید")
     list_filter = ("is_active",)
+    show_full_result_count = False
 
     def get_queryset(self, request):
         return (
@@ -66,6 +68,7 @@ class UserCouponAdmin(admin.ModelAdmin):
     list_per_page = 20
     search_fields = ("=user__mobile_phone",)
     search_help_text = _("برای جست و جو میتوانید از شماره موبایل کاربر استفاده کنید")
+    show_full_result_count = False
 
     def get_queryset(self, request):
         return (
