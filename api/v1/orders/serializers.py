@@ -38,6 +38,7 @@ class CourseSignUpSerializer(serializers.ModelSerializer):
             "have_account",
             "referral_code",
         )
+        read_only_fields = ("have_account",)
 
     def validate(self, attrs):
         mobile_phone = attrs.get("mobile_phone")
