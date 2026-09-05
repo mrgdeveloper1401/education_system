@@ -1112,6 +1112,7 @@ class HomeCategoryViewSet(
         "category_name", "image", "description", "description_slug", "is_publish"
     ).filter(is_publish=True).order_by("-id")
     serializer_class = serializers.HomeCategorySerializer
+    lookup_field = "description_slug"
 
 
 class HomeCourseViewSet(
@@ -1127,7 +1128,7 @@ class HomeCourseViewSet(
 
     def get_queryset(self):
         query = (
-            Course.objects.filter(category__description_slug=self.kwargs["slug_pk"], is_publish=True)
+            Course.objects.filter(category__description_slug=self.kwargs["slug_description_slug"], is_publish=True)
             .defer("is_deleted", "deleted_at", "updated_at", "created_at")
             .prefetch_related(
                 Prefetch(

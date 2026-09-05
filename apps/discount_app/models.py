@@ -35,7 +35,7 @@ class Coupon(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 
 class Discount(CreateMixin, UpdateMixin, SoftDeleteMixin):
-    content_type = models.ForeignKey(ContentType, on_delete=models.PROTECT, null=True)
+    content_type = models.ForeignKey(ContentType, on_delete=models.DO_NOTHING, null=True)
     object_id = models.PositiveIntegerField(null=True)
     content_object = GenericForeignKey("content_type", "object_id")
 

@@ -635,6 +635,7 @@ class CourseTypeSerializer(serializers.ModelSerializer):
             "amount",
         )
 
+    @extend_schema_field(serializers.DictField())
     def get_discounts(self, obj):
         discounts = Discount.objects.filter(
             content_type=ContentType.objects.get_for_model(obj),

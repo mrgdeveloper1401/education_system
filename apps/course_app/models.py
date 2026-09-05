@@ -183,7 +183,7 @@ class CourseTypeModel(CreateMixin, UpdateMixin, SoftDeleteMixin):
         max_length=8,
         default=CourseType.private,
     )
-    amount = models.PositiveSmallIntegerField(blank=True)
+    amount = models.PositiveSmallIntegerField(blank=True, null=True)
     plan_type = models.CharField(choices=PlanTypeEnum.choices, max_length=5, blank=True)
 
     @property

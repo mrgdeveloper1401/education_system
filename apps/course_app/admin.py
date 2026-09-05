@@ -1,12 +1,10 @@
 from django.contrib import admin
-from django.http import HttpRequest
 from treebeard.forms import movenodeform_factory
 from treebeard.admin import TreeAdmin
 from import_export.admin import ImportExportModelAdmin
 from django.utils.translation import gettext_lazy as _
 
 from . import models
-from .models import StudentEnrollment
 
 
 @admin.register(
