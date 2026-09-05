@@ -32,7 +32,7 @@ class CouponViewSet(viewsets.ModelViewSet):
 class DiscountViewSet(viewsets.ModelViewSet):
     serializer_class = serializers.DiscountSerializer
     permission_classes = (permissions.IsAdminUser,)
-    queryset = Discount.objects.defer("is_deleted", "deleted_at")
+    queryset = Discount.objects.all()
 
     def get_serializer_class(self):
         if self.action == "create":

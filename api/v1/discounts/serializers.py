@@ -11,7 +11,7 @@ class DiscountSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Discount
-        exclude = ("is_deleted", "deleted_at")
+        fields = '__all__'
 
     def validate(self, data):
         content_type = data.get("content_type")

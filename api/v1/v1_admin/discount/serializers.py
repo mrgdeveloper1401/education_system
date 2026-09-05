@@ -13,7 +13,7 @@ class CouponSerializer(serializers.ModelSerializer):
 class DiscountSerializer(serializers.ModelSerializer):
     class Meta:
         model = Discount
-        exclude = ("is_deleted", "deleted_at")
+        fields = '__all__'
 
 
 class DiscountListSerializer(serializers.Serializer):
