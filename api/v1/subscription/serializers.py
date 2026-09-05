@@ -128,10 +128,10 @@ class PaySubscriptionSerializer(serializers.ModelSerializer):
                 "status",
             )
             .first()
-        )  # استفاده از first() به جای فیلتر کامل
+        )
 
         if not get_sub:
-            raise exceptions.NotFound()
+            raise exceptions.NotFound(detail='subscription not found', code='subscription_not_found')
 
         attrs["get_sub"] = get_sub
         return attrs

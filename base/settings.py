@@ -96,7 +96,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "base.wsgi.application"
 
 # Database
-# https://docs.djangoproject.com/en/6.0/ref/settings/#databases
+# https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 MIN_SIZE = config("MIN_SIZE", cast=int, default=4)
 MAX_SIZE = config("MAX_SIZE", cast=int, default=10)  # for 5 worker --> 5 * 10 = 50
 MAX_IDLE = config("MAX_IDLE", cast=int, default=300)

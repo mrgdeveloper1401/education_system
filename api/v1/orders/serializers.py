@@ -57,9 +57,10 @@ class CourseSignUpSerializer(serializers.ModelSerializer):
         # get user
         get_user = User.objects.filter(mobile_phone=mobile_phone).only(
             "mobile_phone", "first_name", "last_name"
-        )
+        ).first()
+
         # check user exits
-        if not get_user.exists():
+        if not get_user:
             # create user
             user = User.objects.create_user(
                 mobile_phone=mobile_phone,
