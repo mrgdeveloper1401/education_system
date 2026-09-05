@@ -59,9 +59,9 @@ class UserCoupon(CreateMixin, SoftDeleteMixin):
     In this model, it displays the discount codes used by the user.
     """
 
-    user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="user_coupon")
+    user = models.ForeignKey(User, on_delete=models.DO_NOTHING, related_name="user_coupon")
     coupon = models.ForeignKey(
-        Coupon, related_name="coupon_user_coupon", on_delete=models.PROTECT
+        Coupon, related_name="coupon_user_coupon", on_delete=models.DO_NOTHING
     )
 
     class Meta:

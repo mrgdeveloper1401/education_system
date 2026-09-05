@@ -1,5 +1,6 @@
 from decouple import config
 from django.core.cache import cache
+from django.utils.crypto import get_random_string
 from rest_framework import serializers, exceptions
 
 from apps.account_app.tasks import send_otp_sms_task
@@ -37,13 +38,13 @@ class CourseSignUpSerializer(serializers.ModelSerializer):
             "have_account",
             "referral_code",
         )
-        read_only_fields = ("have_account",)
 
     def validate(self, attrs):
         mobile_phone = attrs.get("mobile_phone")
+        course_id = attrs.get("course").id
 
         # check register user in course_signup
-        if CourseSignUp.objects.filter(mobile_phone=mobile_phone).exists():
+        if CourseSignUp.objects.filter(mobile_phone=mobile_phone, course_id=course_id).exists():
             raise exceptions.ValidationError("you have already registered")
         return attrs
 
@@ -64,17 +65,16 @@ class CourseSignUpSerializer(serializers.ModelSerializer):
             # create user
             user = User.objects.create_user(
                 mobile_phone=mobile_phone,
-                password=mobile_phone,
+                password=get_random_string(8),
                 first_name=validated_data["first_name"],
                 last_name=validated_data["last_name"],
             )
 
-            # send sms (phone and password) for cussedly signup
+            # send sms (phone and password) for successfully signup
             send_successfully_signup_task.delay(
                 phone=user.mobile_phone,
                 template_id=COURSE_SIGNUP_TEMPLATE_ID,
-                template_name="course_signup",
-                password=user.mobile_phone,
+                template_name='FULL_NAME',
                 full_name=user.get_full_name,
             )
 
@@ -87,6 +87,9 @@ class CourseSignUpSerializer(serializers.ModelSerializer):
 
             # send sms otp
             send_otp_sms_task.delay(get_user.mobile_phone, code, "CODE", OTP_TEMPLATE_ID)
+
+            # set have account
+            validated_data["have_account"] = True
 
         # if referral_code is exiting, do task
         if referral_code:

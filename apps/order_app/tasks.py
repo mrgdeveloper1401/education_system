@@ -17,10 +17,10 @@ COUPON_SEND_TEMPLATE_ID = config(
 
 @shared_task(bind=True, queue="course_signup", max_retries=2)
 def send_successfully_signup_task(
-    self, phone, template_id, template_name, password, full_name
+    self, phone, template_id, template_name, full_name
 ):
     try:
-        values = {"FULL_NAME": full_name, "LOGIN": password}
+        values = {"FULL_NAME": full_name}
         return send_sms_signup_course(
             template_id=template_id,
             mobile=phone,

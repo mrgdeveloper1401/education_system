@@ -7,7 +7,7 @@ from apps.course_app.models import Course
 
 class CourseSignUp(CreateMixin, UpdateMixin, SoftDeleteMixin):
     course = models.ForeignKey(
-        Course, on_delete=models.CASCADE, related_name="course_signup_one"
+        Course, on_delete=models.DO_NOTHING, related_name="course_signup_one"
     )
     mobile_phone = models.CharField(max_length=15)
     first_name = models.CharField(max_length=100)
@@ -17,14 +17,9 @@ class CourseSignUp(CreateMixin, UpdateMixin, SoftDeleteMixin):
     class Meta:
         db_table = "signup_course"
 
-    def save(self, *args, **kwargs):
-        if User.objects.filter(mobile_phone=self.mobile_phone).exists():
-            self.have_account = True
-        super().save(*args, **kwargs)
-
 
 class Order(CreateMixin, UpdateMixin, SoftDeleteMixin):
-    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="orders")
+    course = models.ForeignKey(Course, on_delete=models.DO_NOTHING, related_name="orders")
     price = models.FloatField()
     mobile_phone = models.CharField(max_length=15)
 

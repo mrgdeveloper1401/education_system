@@ -57,7 +57,7 @@ class ConsultationSchedule(CreateMixin, UpdateMixin, SoftDeleteMixin):
 class ConsultationRequest(CreateMixin, UpdateMixin, SoftDeleteMixin):
     slot = models.ForeignKey(
         "ConsultationSlot",
-        on_delete=models.PROTECT,
+        on_delete=models.DO_NOTHING,
         related_name="consultation_slot_slot",
     )
     mobile_phone = models.CharField(
@@ -74,7 +74,7 @@ class ConsultationRequest(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 class ConsultationSlot(CreateMixin, UpdateMixin, SoftDeleteMixin):
     schedule = models.ForeignKey(
-        ConsultationSchedule, on_delete=models.PROTECT, related_name="consultation_slot"
+        ConsultationSchedule, on_delete=models.CASCADE, related_name="consultation_slot"
     )
     date = models.DateField()
     is_available = models.BooleanField(default=True)

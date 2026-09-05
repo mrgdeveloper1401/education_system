@@ -31,13 +31,14 @@ class OrderAdmin(admin.ModelAdmin):
 @admin.register(models.CourseSignUp)
 class CourseSignUpAdmin(admin.ModelAdmin):
     list_display = (
-        "course",
+        "course_id",
         "mobile_phone",
         "first_name",
         "last_name",
-        "created_at",
         "have_account",
+        "created_at",
     )
+    list_display_links = ("course_id", "mobile_phone")
     search_fields = ("=mobile_phone",)
     list_per_page = 20
     raw_id_fields = ("course",)

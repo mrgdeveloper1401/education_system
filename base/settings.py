@@ -111,7 +111,7 @@ DATABASES = {
         "NAME": config("POSTDB_NAME", cast=str, default="education"),
         "USER": config("POSTDB_USER", cast=str, default="postgres"),
         "PASSWORD": config("POSTDB_PASSWORD", cast=str, default="postgres"),
-        "HOST": config("POSTDB_HOST", cast=str, default="127.0.0.1"),
+        "HOST": config("POSTDB_HOST", cast=str, default="localhost"),
         "PORT": config("POSTDB_PORT", cast=int, default=6432),
         "OPTIONS": {
             "pool": {
@@ -124,8 +124,9 @@ DATABASES = {
         },
     }
 }
+
 # Password validation
-# https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
+# https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",

@@ -507,7 +507,7 @@ class Certificate(CreateMixin, UpdateMixin, SoftDeleteMixin):
         Section, on_delete=models.DO_NOTHING, related_name="section_certificates"
     )
     student = models.ForeignKey(
-        Student, on_delete=models.PROTECT, related_name="student_certificates"
+        Student, on_delete=models.DO_NOTHING, related_name="student_certificates"
     )
     unique_code = models.CharField(max_length=36, unique=True, blank=True, null=True)
     qr_code = models.ImageField(

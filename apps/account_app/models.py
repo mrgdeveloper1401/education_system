@@ -75,7 +75,7 @@ class User(
     )
     state = models.ForeignKey(
         State,
-        on_delete=models.PROTECT,
+        on_delete=models.DO_NOTHING,
         related_name="state",
         verbose_name=_("استان"),
         blank=True,
@@ -83,7 +83,7 @@ class User(
     )
     city = models.ForeignKey(
         City,
-        on_delete=models.PROTECT,
+        on_delete=models.DO_NOTHING,
         related_name="student_city",
         blank=True,
         null=True,
