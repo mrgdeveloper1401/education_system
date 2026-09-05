@@ -40,6 +40,7 @@ class CategoryTreeAdmin(TreeAdmin, ImportExportModelAdmin):
     list_display = (
         "id",
         "category_name",
+        "description_slug"
     )
     list_display_links = ("category_name",)
     show_full_result_count = False

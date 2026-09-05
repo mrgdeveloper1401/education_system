@@ -54,7 +54,7 @@ coach_lesson_course_router.register(
 )
 
 home_category_router = routers.NestedSimpleRouter(
-    router, "home_category", lookup="home_category"
+    router, "home_category", lookup="slug"
 )
 home_category_router.register(
     "home_course", views.HomeCourseViewSet, basename="home_course"
