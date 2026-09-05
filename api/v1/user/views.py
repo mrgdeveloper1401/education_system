@@ -104,15 +104,7 @@ class UserViewSet(viewsets.ModelViewSet):
         return super().get_permissions()
 
     def get_queryset(self):
-        query = (
-            User.objects.select_related("state", "city")
-            .prefetch_related(
-                Prefetch(
-                    "student", queryset=Student.objects.only("referral_code", "user_id")
-                )
-            )
-            .order_by("-id")
-        )
+        query = User.objects.select_related("state", "city").order_by("-id")
 
         if self.request.user.is_staff:
             return query

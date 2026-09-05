@@ -112,7 +112,7 @@ DATABASES = {
         "USER": config("POSTDB_USER", cast=str, default="postgres"),
         "PASSWORD": config("POSTDB_PASSWORD", cast=str, default="postgres"),
         "HOST": config("POSTDB_HOST", cast=str, default="127.0.0.1"),
-        "PORT": config("POSTDB_PORT", cast=int, default=5433),
+        "PORT": config("POSTDB_PORT", cast=int, default=6432),
         "OPTIONS": {
             "pool": {
                 "min_size": MIN_SIZE,  # حداقل 4 کانکشن همیشه باز و آماده (به ازای هر ورکر)
