@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('account_app', '0003_alter_privatenotification_options_alter_user_options'),
+        ("account_app", "0003_alter_privatenotification_options_alter_user_options"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='user',
-            name='referral_code',
+            model_name="user",
+            name="referral_code",
             field=models.CharField(blank=True, db_index=True, max_length=40, null=True),
         ),
     ]

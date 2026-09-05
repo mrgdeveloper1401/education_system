@@ -27,6 +27,7 @@ REFERRAL_ALPHABET = "".join(
     c for c in (string.ascii_uppercase + string.digits) if c not in "0O1IL"
 )
 
+
 # TODO, move in file choices
 class Grade(models.TextChoices):
     one = "one", _("اول")
@@ -99,7 +100,9 @@ class User(
     is_coach = models.BooleanField(_("به عنوان مربی"), default=False)
     birth_date = models.DateField(_("تاریخ نولد"), blank=True, null=True)
     bio = models.CharField(max_length=500, blank=True, null=True)
-    referral_code = models.CharField(max_length=10, blank=True, null=True, db_index=True)
+    referral_code = models.CharField(
+        max_length=10, blank=True, null=True, db_index=True
+    )
 
     class Gender(models.TextChoices):
         MALE = "male", _("پسر")
@@ -341,7 +344,7 @@ class Invitation(CreateMixin, SoftDeleteMixin):
         on_delete=models.DO_NOTHING,
         related_name="from_invasion",
         verbose_name=_("از کاربر"),
-        blank=True, # TODO, remove blank and null when clean migrations
+        blank=True,  # TODO, remove blank and null when clean migrations
         null=True,
     )
     # user enter referral code
@@ -350,7 +353,7 @@ class Invitation(CreateMixin, SoftDeleteMixin):
         on_delete=models.DO_NOTHING,
         related_name="to_invasion",
         verbose_name=_("به کاربر"),
-        blank=True, # TODO, remove blank and null  when clean migrations
+        blank=True,  # TODO, remove blank and null  when clean migrations
         null=True,
     )
 

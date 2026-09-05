@@ -26,3 +26,4 @@ jdatetime==6.1.0
 flower==2.1.0
 django-extensions==4.1
 ipython
+smsir-python==1.0.8

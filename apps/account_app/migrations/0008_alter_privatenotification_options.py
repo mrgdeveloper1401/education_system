@@ -4,14 +4,16 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('account_app', '0007_remove_student_referral_code'),
+        ("account_app", "0007_remove_student_referral_code"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='privatenotification',
-            options={'verbose_name': 'نوتیفیکیشن کاربر', 'verbose_name_plural': 'نوتیفیکیشن های کاربر'},
+            name="privatenotification",
+            options={
+                "verbose_name": "نوتیفیکیشن کاربر",
+                "verbose_name_plural": "نوتیفیکیشن های کاربر",
+            },
         ),
     ]

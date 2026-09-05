@@ -149,11 +149,11 @@ class PurchasesViewSet(viewsets.ReadOnlyModelViewSet):
                             Cast(F("passed_sections_count"), FloatField())
                             * 100
                             / Cast(F("total_sections_count"), FloatField()),
-                            2
+                            2,
                         ),
                     ),
                     default=Value(0.0),
-                    output_field=FloatField()
+                    output_field=FloatField(),
                 )
             )
             .only(
@@ -1070,22 +1070,26 @@ class CallLessonCourseViewSet(viewsets.ModelViewSet):
     pagination_class = CommonPagination
 
     def get_queryset(self):
-        return CallLessonCourse.objects.filter(
-            lesson_course_id=self.kwargs["coach_lesson_course_pk"],
-            lesson_course__is_active=True,
-        ).only(
-            "cancellation_alert",
-            "student_id",
-            "call",
-            "call_answering",
-            "project",
-            "call_date",
-            "result_call",
-            "lesson_course__class_name",
-            "created_at",
-            "updated_at",
-            "status",
-        ).order_by('-id')
+        return (
+            CallLessonCourse.objects.filter(
+                lesson_course_id=self.kwargs["coach_lesson_course_pk"],
+                lesson_course__is_active=True,
+            )
+            .only(
+                "cancellation_alert",
+                "student_id",
+                "call",
+                "call_answering",
+                "project",
+                "call_date",
+                "result_call",
+                "lesson_course__class_name",
+                "created_at",
+                "updated_at",
+                "status",
+            )
+            .order_by("-id")
+        )
 
     def get_serializer_context(self):
         context = super().get_serializer_context()

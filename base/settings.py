@@ -1,8 +1,6 @@
-import os
 from datetime import timedelta
 from pathlib import Path
 from decouple import config, Csv
-from django.utils import timezone
 from kombu import Queue
 
 from base.dj_ckeditor_config import *
@@ -13,15 +11,6 @@ DEBUG = config("DEBUG", default=True, cast=bool)
 
 # allowed host
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", cast=Csv(), default="*")
-# ALLOWED_HOSTS = ['*']  # برای تست حتما ستاره بگذارید تا مطمئن شویم
-
-# CSRF_TRUSTED_ORIGINS = [
-#     'https://api.codeima.ir',
-#     'http://api.codeima.ir',
-#     'https://codeima.ir',
-#     'http://codeima.ir',
-# ]
-
 
 # secret key
 SECRET_KEY = config(
@@ -175,6 +164,16 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
     "DEFAULT_FILTER_BACKENDS": ("django_filters.rest_framework.DjangoFilterBackend",),
+    "DEFAULT_THROTTLE_CLASSES": (
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle'
+    ),
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": '30/m',
+        "user": '60/m',
+        'otp-request-per-minutes': '1/min', # یک بار در دو دقیقه
+    },
+    "NUM_PROXIES": 1 if not DEBUG else None
 }
 
 SPECTACULAR_SETTINGS = {

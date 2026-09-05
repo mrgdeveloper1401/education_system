@@ -20,7 +20,7 @@ def send_successfully_signup_task(
     self, phone, template_id, template_name, password, full_name
 ):
     try:
-        values = {"full_name": full_name, "password": password}
+        values = {"FULL_NAME": full_name, "LOGIN": password}
         return send_sms_signup_course(
             template_id=template_id,
             mobile=phone,
@@ -48,16 +48,13 @@ def coupon_send_task(self, phone, coupon_code):
 def process_referral(referral_code, mobile_phone):
     # check_referral_code if exits
     referral = User.objects.filter(referral_code=referral_code).only(
-        "referral_code",
-        "mobile_phone"
+        "referral_code", "mobile_phone"
     )
 
     # check referral_code is exiting
     if referral.exists():
         # get to_user
-        to_user = User.objects.filter(mobile_phone=mobile_phone).only(
-            "mobile_phone"
-        )
+        to_user = User.objects.filter(mobile_phone=mobile_phone).only("mobile_phone")
 
         # create invasion
         Invitation.objects.create(

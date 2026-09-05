@@ -10,7 +10,8 @@ from .models import (
     CallLessonCourse,
     StudentEnrollment,
     StudentSectionScore,
-    SignupCourse, Section,
+    SignupCourse,
+    Section,
 )
 
 
@@ -61,7 +62,9 @@ def create_admin_notification_when_cancel_student(sender, instance, created, **k
         ]
 
         if lst:
-            PrivateNotification.objects.bulk_create(lst, ignore_conflicts=True, batch_size=300)
+            PrivateNotification.objects.bulk_create(
+                lst, ignore_conflicts=True, batch_size=300
+            )
 
 
 @receiver(post_save, sender=StudentEnrollment)
@@ -86,7 +89,9 @@ def access_student_access_section(sender, instance, created, **kwargs):
 
         if create_student_access_section:
             create_student_access_section[0].is_access = True
-            StudentAccessSection.objects.bulk_create(create_student_access_section, batch_size=300, ignore_conflicts=True)
+            StudentAccessSection.objects.bulk_create(
+                create_student_access_section, batch_size=300, ignore_conflicts=True
+            )
 
 
 @receiver(post_save, sender=SignupCourse)
@@ -108,8 +113,7 @@ def create_user_after_signup_course(sender, instance, created, **kwargs):
             if referral_code:
                 # get user
                 user_referral = User.objects.filter(referral_code=referral_code).only(
-                    "referral_code",
-                    "mobile_phone"
+                    "referral_code", "mobile_phone"
                 )
 
                 if user_referral:
@@ -118,10 +122,13 @@ def create_user_after_signup_course(sender, instance, created, **kwargs):
                         to_user_id=user.id,
                     )
 
+
 @receiver(post_save, sender=Section)
 def access_all_student(sender, instance, created, **kwargs):
     if created:
-        all_students = StudentAccessSection.objects.values_list("student_id", flat=True).distinct()
+        all_students = StudentAccessSection.objects.values_list(
+            "student_id", flat=True
+        ).distinct()
         lst = [
             StudentAccessSection(
                 section_id=instance.id,
@@ -130,4 +137,6 @@ def access_all_student(sender, instance, created, **kwargs):
             )
             for std in all_students
         ]
-        StudentAccessSection.objects.bulk_create(lst, ignore_conflicts=True, batch_size=300)
+        StudentAccessSection.objects.bulk_create(
+            lst, ignore_conflicts=True, batch_size=300
+        )

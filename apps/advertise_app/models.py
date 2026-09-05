@@ -42,7 +42,9 @@ class ConsultationSchedule(CreateMixin, UpdateMixin, SoftDeleteMixin):
                 )
             current_date += timedelta(days=1)
         with transaction.atomic():
-            ConsultationSlot.objects.bulk_create(slot_object, batch_size=300, ignore_conflicts=True)
+            ConsultationSlot.objects.bulk_create(
+                slot_object, batch_size=300, ignore_conflicts=True
+            )
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)

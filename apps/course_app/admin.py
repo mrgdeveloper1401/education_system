@@ -277,7 +277,12 @@ class StudentAccessSectionAdmin(admin.ModelAdmin):
     search_fields = ("=student__student_number",)
     search_help_text = _("برای جست و جو میتوانید از شماره دانشجویی استفاده کنید")
     list_select_related = ("section__course",)
-    list_display_links = ("student_id", 'section_id', 'get_section_name', 'get_section_course_name')
+    list_display_links = (
+        "student_id",
+        "section_id",
+        "get_section_name",
+        "get_section_course_name",
+    )
 
     def get_queryset(self, request):
         qs = super().get_queryset(

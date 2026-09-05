@@ -1,8 +1,10 @@
 import httpx
 from decouple import config
 from rest_framework.exceptions import ValidationError
+# from sms_ir import SmsIr
 
 X_API_KEY = config("SMS_IR_API_KEY", cast=str)
+# sms_ir = SmsIr(X_API_KEY)
 
 
 def request_error(func):
@@ -25,11 +27,15 @@ def request_error(func):
 def send_sms(template_id, mobile, template_name, value):
     url = "https://api.sms.ir/v1/send/verify"
     data = {
-        "mobile": mobile,
-        "templateId": int(template_id),
-        "parameters": [{"name": template_name, "value": value}],
+        "Mobile": mobile,
+        "TemplateId": int(template_id),
+        "Parameters": [{"name": template_name, "value": value}],
     }
-    headers = {"x-api-key": X_API_KEY}
+    headers = {
+        "x-api-key": X_API_KEY,
+        "ACCEPT": "application/json",
+        "Content-Type": "application/json",
+    }
     response = httpx.post(url, json=data, headers=headers)
     return response.json()
 
@@ -38,10 +44,14 @@ def send_sms(template_id, mobile, template_name, value):
 def send_sms_signup_course(template_id, mobile, template_name, values: dict):
     url = "https://api.sms.ir/v1/send/verify"
     data = {
-        "mobile": mobile,
-        "templateId": int(template_id),
-        "parameters": [{"name": template_name, "value": j} for i, j in values.items()],
+        "Mobile": mobile,
+        "TemplateId": int(template_id),
+        "Parameters": [{"name": template_name, "value": j} for i, j in values.items()],
     }
-    headers = {"x-api-key": X_API_KEY}
+    headers = {
+        "x-api-key": X_API_KEY,
+        "ACCEPT": "application/json",
+        "Content-Type": "application/json",
+    }
     response = httpx.post(url, json=data, headers=headers)
     return response.json()

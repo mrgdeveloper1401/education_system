@@ -15,11 +15,15 @@ def create_coach(sender, instance, created, **kwargs):
                 user=instance, coach_number=instance_number.replace("s", "c")
             )
         if instance.is_student:
-            Student.objects.get_or_create(user_id=instance.id, student_number=instance_number)
+            Student.objects.get_or_create(
+                user_id=instance.id, student_number=instance_number
+            )
     else:
         coach = Coach.objects.filter(user_id=instance.id).only("id")
         if instance.is_coach and not coach.exists():
-            Coach.objects.create(user_id=instance.id, coach_number=instance_number.replace("s", "c"))
+            Coach.objects.create(
+                user_id=instance.id, coach_number=instance_number.replace("s", "c")
+            )
 
 
 @receiver(post_save, sender=Ticket)
@@ -39,4 +43,6 @@ def send_notification_when_create_ticket(sender, instance, created, **kwargs):
         ]
 
         if ticket:
-            PrivateNotification.objects.bulk_create(ticket, batch_size=300, ignore_conflicts=True)
+            PrivateNotification.objects.bulk_create(
+                ticket, batch_size=300, ignore_conflicts=True
+            )

@@ -85,7 +85,7 @@ class CourseSignUpSerializer(serializers.ModelSerializer):
             cache.set(cache_key, code, timeout=120)
 
             # send sms otp
-            send_otp_sms_task.delay(get_user.mobile_phone, code, "otp", OTP_TEMPLATE_ID)
+            send_otp_sms_task.delay(get_user.mobile_phone, code, "CODE", OTP_TEMPLATE_ID)
 
         # if referral_code is exiting, do task
         if referral_code:

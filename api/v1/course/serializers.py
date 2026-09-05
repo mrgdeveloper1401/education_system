@@ -401,7 +401,9 @@ class CreateCoachPresentAbsentSerializer(serializers.Serializer):
             )
 
         if lst:
-            PresentAbsent.objects.bulk_create(lst, batch_size=True, ignore_conflicts=True)
+            PresentAbsent.objects.bulk_create(
+                lst, batch_size=True, ignore_conflicts=True
+            )
         else:
             raise serializers.ValidationError({"message": "list is empty"})
 
@@ -501,7 +503,9 @@ class AnswerSectionQuestionSerializer(serializers.Serializer):
             answers.append(answer)
 
         if answers:
-            created = AnswerQuestion.objects.bulk_create(answers, batch_size=300, ignore_conflicts=True)
+            created = AnswerQuestion.objects.bulk_create(
+                answers, batch_size=300, ignore_conflicts=True
+            )
 
             return {
                 "rates": [
@@ -591,10 +595,14 @@ class CallLessonCourseSerializer(serializers.ModelSerializer):
         )
 
     def validate(self, attrs):
-        student_lesson_course = LessonCourse.objects.filter(id=self.context["lesson_course_pk"]).only("id")
+        student_lesson_course = LessonCourse.objects.filter(
+            id=self.context["lesson_course_pk"]
+        ).only("id")
 
         if not student_lesson_course:
-            raise exceptions.NotFound(detail='lesson course not found', code='lesson_course_not_found')
+            raise exceptions.NotFound(
+                detail="lesson course not found", code="lesson_course_not_found"
+            )
 
         return attrs
 

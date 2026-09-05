@@ -44,7 +44,7 @@ from .permissions import TicketRoomPermission
 from . import serializers
 from .utils import get_token_for_user
 from ..course.paginations import CommonPagination
-
+from ...utils.throttles import OTPRequestThrottle
 
 OTP_TEMPLATE_ID = config(
     "SMS_IR_OTP_TEMPLATE_ID", cast=int
@@ -233,7 +233,7 @@ class ForgetPasswordApiView(APIView):
             cache_key = f"forget_{get_user.mobile_phone}_{code}_{user_ip}"
             cache.set(cache_key, code, timeout=120)
             send_otp_sms_task.delay(
-                get_user.mobile_phone, code, "forget_password", FORGET_TEMPLATE_ID
+                get_user.mobile_phone, code, "CODE", FORGET_TEMPLATE_ID
             )
             return Response({"message": "code sent"}, status=HTTP_200_OK)
 
@@ -387,7 +387,7 @@ class BestStudentViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         return BestStudent.objects.filter(is_publish=True).only(
             "student", "description", "student_image", "attributes"
-        )
+        ).order_by("-id")
 
 
 class ValidateTokenApiView(APIView):
@@ -437,7 +437,7 @@ class UserNotificationViewSet(viewsets.ModelViewSet):
                 "char_link",
             )
             .select_related("user")
-            .order_by('-id')
+            .order_by("-id")
         )
 
     def get_permissions(self):
@@ -475,6 +475,7 @@ class RequestPhoneView(APIView):
 
     serializer_class = serializers.RequestPhoneSerializer
     permission_classes = (NotAuthenticate,)
+    throttle_classes = (OTPRequestThrottle,)
 
     def post(self, request):
         serializer = self.serializer_class(data=request.data)
@@ -499,7 +500,7 @@ class RequestPhoneView(APIView):
             cache_key = f"otp_{phone}_{code}_{user_ip}"
             cache.set(cache_key, code, timeout=120)
             # send otp sms
-            send_otp_sms_task.delay(phone, code, "otp", OTP_TEMPLATE_ID)
+            send_otp_sms_task.delay(phone, code, "CODE", OTP_TEMPLATE_ID)
         else:
             # hash password
             hash_password = make_password(password=random_string)
@@ -509,7 +510,7 @@ class RequestPhoneView(APIView):
             cache_key = f"{phone}:{code}_{user_ip}"
             cache.set(cache_key, code, timeout=120)
             # send otp sms
-            send_otp_sms_task.delay(phone, code, "otp", OTP_TEMPLATE_ID)
+            send_otp_sms_task.delay(phone, code, "CODE", OTP_TEMPLATE_ID)
 
         return Response({"status": True, "message": "code send"})
 

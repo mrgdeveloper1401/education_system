@@ -102,7 +102,7 @@ class UserSerializer(serializers.ModelSerializer):
             "password": {"write_only": True, "style": {"input_type": "password"}},
             "confirm_password": {"write_only": True},
             "nation_code": {"required": False},
-            "referral_code": {'read_only': True}
+            "referral_code": {"read_only": True},
         }
 
     def create(self, validated_data):
@@ -118,12 +118,11 @@ class UserSerializer(serializers.ModelSerializer):
         # Validate referral code if provided
         if referral_code:
             try:
-                from_user = User.objects.only('referral_code', "mobile_phone").get(referral_code=referral_code)
-                # Create invitation if referral exists
-                Invitation.objects.create(
-                    from_user_id=from_user.id,
-                    to_user_id=user.id
+                from_user = User.objects.only("referral_code", "mobile_phone").get(
+                    referral_code=referral_code
                 )
+                # Create invitation if referral exists
+                Invitation.objects.create(from_user_id=from_user.id, to_user_id=user.id)
             except Student.DoesNotExist:
                 raise exceptions.ValidationError(
                     {"referral_code": _("Referral code is invalid")}

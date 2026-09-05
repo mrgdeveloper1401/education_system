@@ -33,7 +33,7 @@ class UserAdmin(ImportExportModelAdmin, BaseUserAdmin):
                     "address",
                     "grade",
                     "birth_date",
-                    "referral_code"
+                    "referral_code",
                 )
             },
         ),
@@ -152,7 +152,14 @@ class TicketAdmin(TreeAdmin):
 class TicketRoomAdmin(admin.ModelAdmin):
     show_full_result_count = False
     raw_id_fields = ("user",)
-    list_display = ("id", "user_id", "title_room", "is_active", "is_close", "created_at")
+    list_display = (
+        "id",
+        "user_id",
+        "title_room",
+        "is_active",
+        "is_close",
+        "created_at",
+    )
     list_filter = ("is_active", "is_close")
     list_per_page = 20
     list_select_related = ("user",)

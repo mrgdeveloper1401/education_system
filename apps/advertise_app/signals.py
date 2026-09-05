@@ -19,4 +19,6 @@ def create_notification_after_signup_advertise(sender, instance, created, **kwar
             for i in admin_user
         ]
         if create_data:
-            PrivateNotification.objects.bulk_create(create_data, batch_size=300, ignore_conflicts=True)
+            PrivateNotification.objects.bulk_create(
+                create_data, batch_size=300, ignore_conflicts=True
+            )

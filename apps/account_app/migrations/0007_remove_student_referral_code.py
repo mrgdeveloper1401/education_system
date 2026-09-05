@@ -4,14 +4,13 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('account_app', '0006_remove_invitation_from_student_and_more'),
+        ("account_app", "0006_remove_invitation_from_student_and_more"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='student',
-            name='referral_code',
+            model_name="student",
+            name="referral_code",
         ),
     ]

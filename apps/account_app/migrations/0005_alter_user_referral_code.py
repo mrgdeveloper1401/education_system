@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('account_app', '0004_user_referral_code'),
+        ("account_app", "0004_user_referral_code"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='user',
-            name='referral_code',
+            model_name="user",
+            name="referral_code",
             field=models.CharField(blank=True, db_index=True, max_length=10, null=True),
         ),
     ]

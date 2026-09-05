@@ -6,28 +6,41 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('account_app', '0005_alter_user_referral_code'),
+        ("account_app", "0005_alter_user_referral_code"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='invitation',
-            name='from_student',
+            model_name="invitation",
+            name="from_student",
         ),
         migrations.RemoveField(
-            model_name='invitation',
-            name='to_student',
+            model_name="invitation",
+            name="to_student",
         ),
         migrations.AddField(
-            model_name='invitation',
-            name='from_user',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='from_invasion', to=settings.AUTH_USER_MODEL, verbose_name='از کاربر'),
+            model_name="invitation",
+            name="from_user",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.DO_NOTHING,
+                related_name="from_invasion",
+                to=settings.AUTH_USER_MODEL,
+                verbose_name="از کاربر",
+            ),
         ),
         migrations.AddField(
-            model_name='invitation',
-            name='to_user',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='to_invasion', to=settings.AUTH_USER_MODEL, verbose_name='به کاربر'),
+            model_name="invitation",
+            name="to_user",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.DO_NOTHING,
+                related_name="to_invasion",
+                to=settings.AUTH_USER_MODEL,
+                verbose_name="به کاربر",
+            ),
         ),
     ]
