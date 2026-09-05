@@ -8,7 +8,12 @@ from .models import (
 )
 
 
-admin.site.register(ConsultationTopic)
+@admin.register(ConsultationTopic)
+class ConsultationTopicAdmin(admin.ModelAdmin):
+    list_display = ("id", "name", "created_at", "updated_at")
+    list_per_page = 20
+    show_full_result_count = False
+    list_display_links = list_display
 
 
 @admin.register(ConsultationSlot)

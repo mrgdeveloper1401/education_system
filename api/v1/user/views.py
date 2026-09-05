@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 from rest_framework.generics import ListAPIView
 from rest_framework.generics import get_object_or_404
 from rest_framework.filters import SearchFilter
-from rest_framework import viewsets, status, generics
+from rest_framework import viewsets, status, generics, response
 from django.conf import settings
 from rest_framework.validators import ValidationError
 from drf_spectacular.utils import extend_schema, OpenApiParameter
@@ -396,12 +396,14 @@ class ValidateTokenApiView(APIView):
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
-        response = Response()
         try:
             token = serializer.validated_data["token"]
             payload = jwt.decode(
-                token, settings.SECRET_KEY, algorithms=settings.SIMPLE_JWT["ALGORITHM"]
+                token,
+                settings.SIMPLE_JWT.get('SIGNING_KEY') or settings.SECRET_KEY,
+                algorithms=settings.SIMPLE_JWT.get("ALGORITHM") or 'HS256'
             )
+            return Response(payload)
         except jwt.ExpiredSignatureError:
             raise ValidationError("Token has expired")
         except jwt.InvalidTokenError:

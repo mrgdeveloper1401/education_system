@@ -9,7 +9,7 @@ def send_sms_accept_advertise_task(self, phone, advertise_date):
         return send_sms(
             template_id=741892,
             mobile=phone,
-            template_name="advertise",
+            template_name="DATE",
             value=advertise_date,
         )
     except Exception as e:

@@ -1,7 +1,6 @@
 from rest_framework_nested import routers
 from rest_framework.urls import path
 from django.urls import include
-from rest_framework_simplejwt.views import TokenVerifyView
 
 from . import views
 
@@ -37,7 +36,7 @@ urlpatterns = [
         name="otp_phone_verify",
     ),
     path("login/", views.UserLoginApiView.as_view(), name="user_login"),
-    path("validate_token/", TokenVerifyView.as_view(), name="validate_token"),
+    path("validate_token/", views.ValidateTokenApiView.as_view(), name="validate_token"),
     path("state-list/", views.StateApiView.as_view(), name="state-list"),
     path(
         "state-list/<int:pk>/", views.StateApiView.as_view(), name="detail-state-list"
