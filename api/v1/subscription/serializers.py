@@ -118,7 +118,8 @@ class PaySubscriptionSerializer(serializers.ModelSerializer):
         # بررسی وجود اشتراک با شرایط مورد نظر
         get_sub = (
             Subscription.objects.filter(
-                id=subscription.id, status="pending", user_id=request.user.id
+                id=subscription.id,
+                status="pending",
             )
             .only(
                 "user__mobile_phone",
