@@ -9,7 +9,7 @@ class SubscriptionAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at", "updated_at")
     list_display = (
         "id",
-        "user",
+        "user_id",
         "created_at",
         "status",
         "price",
@@ -70,7 +70,7 @@ class SubscriptionAdmin(admin.ModelAdmin):
 
 @admin.register(PaymentSubscription)
 class PaymentSubscriptionAdmin(admin.ModelAdmin):
-    list_display = ("subscription", "id", "created_at")
+    list_display = ("subscription_id", "id", "created_at")
     list_per_page = 20
     raw_id_fields = ("subscription",)
     show_full_result_count = False
@@ -80,7 +80,7 @@ class PaymentSubscriptionAdmin(admin.ModelAdmin):
 class PaymentVerifyAdmin(admin.ModelAdmin):
     list_per_page = 20
     list_select_related = ("user",)
-    list_display = ("user", "created_at")
+    list_display = ("user_id", "created_at")
     raw_id_fields = ("user",)
     show_full_result_count = False
 
