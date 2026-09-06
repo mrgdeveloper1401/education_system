@@ -102,9 +102,6 @@ class PaymentSubscriptionSerializer(serializers.ModelSerializer):
 
 
 class PaySubscriptionSerializer(serializers.ModelSerializer):
-    subscription = serializers.PrimaryKeyRelatedField(
-        queryset=Subscription.objects.only("status", "user__mobile_phone"),
-    )
     coupon_code = serializers.CharField(required=False, allow_null=True)
 
     class Meta:
@@ -112,16 +109,11 @@ class PaySubscriptionSerializer(serializers.ModelSerializer):
         fields = ("subscription", "coupon_code")
 
     def validate(self, attrs):
-        request = self.context["request"]
         subscription = attrs["subscription"]
 
         # بررسی وجود اشتراک با شرایط مورد نظر
         get_sub = (
-            Subscription.objects.filter(
-                id=subscription.id,
-                status="pending",
-            )
-            .only(
+            Subscription.objects.filter(id=subscription.id).only(
                 "user__mobile_phone",
                 "user__email",
                 "user__first_name",
