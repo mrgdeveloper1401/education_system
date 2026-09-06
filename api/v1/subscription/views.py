@@ -49,7 +49,7 @@ class SubscriptionViewSet(viewsets.ModelViewSet):
             "auto_renew",
             "end_date",
             "user__mobile_phone",
-        )
+        ).order_by("-id")
         if self.request.user.is_staff is False:
             query = query.filter(user=self.request.user)
         return query
