@@ -3,7 +3,6 @@ import jwt
 from decouple import config
 from django.contrib.auth.hashers import make_password
 from django.core.cache import cache
-from django.db.models import Prefetch, Q
 from django.utils.crypto import get_random_string
 from django_filters.rest_framework.backends import DjangoFilterBackend
 from rest_framework.viewsets import ModelViewSet
@@ -38,6 +37,7 @@ from base.utils.config import generate_otp_code, get_client_ip
 from base.utils.filters import UserFilter
 from base.utils.pagination import StudentCoachTicketPagination
 from base.utils.permissions import NotAuthenticate
+from apps.subscription_app.models import Subscription
 from .filters import TicketRoomFilter
 from .pagination import UserPagination, CityPagination, BestStudentPagination
 from .permissions import TicketRoomPermission
@@ -71,11 +71,23 @@ class UserLoginApiView(APIView):
         if user:
             if user.is_active:
                 data = get_token_for_user(user)
+
+                # get subscription
+                subscription = Subscription.objects.filter(user_id=user.id).last()
+
                 data = {
                     "data": data,
                     "is_staff": user.is_staff,
                     "is_coach": user.is_coach,
                     "full_name": user.get_full_name,
+                    "subscription": {
+                        "id": subscription.id,
+                        "created_at": subscription.created_at,
+                        "end_date": subscription.end_date,
+                        "course_id": subscription.course_id,
+                    }
+                    if subscription
+                    else None,
                 }
             else:
                 return Response(
@@ -377,9 +389,11 @@ class BestStudentViewSet(viewsets.ReadOnlyModelViewSet):
     pagination_class = BestStudentPagination
 
     def get_queryset(self):
-        return BestStudent.objects.filter(is_publish=True).only(
-            "student", "description", "student_image", "attributes"
-        ).order_by("-id")
+        return (
+            BestStudent.objects.filter(is_publish=True)
+            .only("student", "description", "student_image", "attributes")
+            .order_by("-id")
+        )
 
 
 class ValidateTokenApiView(APIView):
@@ -392,8 +406,8 @@ class ValidateTokenApiView(APIView):
             token = serializer.validated_data["token"]
             payload = jwt.decode(
                 token,
-                settings.SIMPLE_JWT.get('SIGNING_KEY') or settings.SECRET_KEY,
-                algorithms=settings.SIMPLE_JWT.get("ALGORITHM") or 'HS256'
+                settings.SIMPLE_JWT.get("SIGNING_KEY") or settings.SECRET_KEY,
+                algorithms=settings.SIMPLE_JWT.get("ALGORITHM") or "HS256",
             )
             return Response(payload)
         except jwt.ExpiredSignatureError:
@@ -529,6 +543,7 @@ class RequestOtpVerifyView(APIView):
                 "is_staff": bool(data["is_staff"]),
                 "is_coach": bool(data["is_coach"]),
                 "full_name": data["full_name"],
+                "subscription": data["subscription"],
             },
             status=HTTP_201_CREATED,
         )

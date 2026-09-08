@@ -45,7 +45,9 @@ class CourseSignUpSerializer(serializers.ModelSerializer):
         course_id = attrs.get("course").id
 
         # check register user in course_signup
-        if CourseSignUp.objects.filter(mobile_phone=mobile_phone, course_id=course_id).exists():
+        if CourseSignUp.objects.filter(
+            mobile_phone=mobile_phone, course_id=course_id
+        ).exists():
             raise exceptions.ValidationError("you have already registered")
         return attrs
 
@@ -57,9 +59,11 @@ class CourseSignUpSerializer(serializers.ModelSerializer):
         mobile_phone = validated_data["mobile_phone"]
 
         # get user
-        get_user = User.objects.filter(mobile_phone=mobile_phone).only(
-            "mobile_phone", "first_name", "last_name"
-        ).first()
+        get_user = (
+            User.objects.filter(mobile_phone=mobile_phone)
+            .only("mobile_phone", "first_name", "last_name")
+            .first()
+        )
 
         # check user exits
         if not get_user:
@@ -75,7 +79,7 @@ class CourseSignUpSerializer(serializers.ModelSerializer):
             send_successfully_signup_task.delay(
                 phone=user.mobile_phone,
                 template_id=COURSE_SIGNUP_TEMPLATE_ID,
-                template_name='FULL_NAME',
+                template_name="FULL_NAME",
                 full_name=user.get_full_name,
             )
 
@@ -87,7 +91,9 @@ class CourseSignUpSerializer(serializers.ModelSerializer):
             cache.set(cache_key, code, timeout=120)
 
             # send sms otp
-            send_otp_sms_task.delay(get_user.mobile_phone, code, "CODE", OTP_TEMPLATE_ID)
+            send_otp_sms_task.delay(
+                get_user.mobile_phone, code, "CODE", OTP_TEMPLATE_ID
+            )
 
             # set have account
             validated_data["have_account"] = True

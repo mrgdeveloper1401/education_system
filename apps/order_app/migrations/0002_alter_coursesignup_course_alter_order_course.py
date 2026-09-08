@@ -5,21 +5,28 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('course_app', '0007_alter_certificate_student'),
-        ('order_app', '0001_initial'),
+        ("course_app", "0007_alter_certificate_student"),
+        ("order_app", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='coursesignup',
-            name='course',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, related_name='course_signup_one', to='course_app.course'),
+            model_name="coursesignup",
+            name="course",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.DO_NOTHING,
+                related_name="course_signup_one",
+                to="course_app.course",
+            ),
         ),
         migrations.AlterField(
-            model_name='order',
-            name='course',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, related_name='orders', to='course_app.course'),
+            model_name="order",
+            name="course",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.DO_NOTHING,
+                related_name="orders",
+                to="course_app.course",
+            ),
         ),
     ]

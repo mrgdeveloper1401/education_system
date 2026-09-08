@@ -19,7 +19,9 @@ class CourseSignUp(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 
 class Order(CreateMixin, UpdateMixin, SoftDeleteMixin):
-    course = models.ForeignKey(Course, on_delete=models.DO_NOTHING, related_name="orders")
+    course = models.ForeignKey(
+        Course, on_delete=models.DO_NOTHING, related_name="orders"
+    )
     price = models.FloatField()
     mobile_phone = models.CharField(max_length=15)
 

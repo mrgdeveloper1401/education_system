@@ -8,7 +8,9 @@ from . import models
 @receiver(post_save, sender=models.ConsultationRequest)
 def create_notification_after_signup_advertise(sender, instance, created, **kwargs):
     if created:
-        admin_user = User.objects.filter(is_staff=True, is_active=True).only("mobile_phone")
+        admin_user = User.objects.filter(is_staff=True, is_active=True).only(
+            "mobile_phone"
+        )
         create_data = [
             PrivateNotification(
                 user_id=i.id,

@@ -25,6 +25,7 @@ from apps.account_app.models import (
 )
 from apps.account_app.validators import MobileRegexValidator
 from base.utils.config import get_client_ip
+from apps.subscription_app.models import Subscription
 
 
 class UserLoginSerializer(serializers.Serializer):
@@ -415,6 +416,8 @@ class RequestPhoneVerifySerializer(serializers.Serializer):
                 # generate token
                 token = RefreshToken.for_user(user)
 
+                # get subscription
+                subscription = Subscription.objects.filter(user_id=user.id).last()
                 # otp delete
                 cache.delete(cache_key)
 
@@ -422,9 +425,19 @@ class RequestPhoneVerifySerializer(serializers.Serializer):
                     "access": str(token.access_token),
                     "refresh": str(token),
                 }
-                attrs["is_coach"] = str(user.is_coach)
-                attrs["is_staff"] = str(user.is_staff)
+                attrs["is_coach"] = user.is_coach
+                attrs["is_staff"] = user.is_staff
                 attrs["full_name"] = user.get_full_name
+                attrs["subscription"] = (
+                    {
+                        "id": subscription.id,
+                        "created_at": subscription.created_at,
+                        "end_date": subscription.end_date,
+                        "course_id": subscription.course_id,
+                    }
+                    if subscription
+                    else None
+                )
 
         return attrs
 

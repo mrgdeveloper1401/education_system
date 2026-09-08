@@ -33,23 +33,27 @@ class SubscriptionViewSet(viewsets.ModelViewSet):
     pagination_class = CommonPagination
 
     def get_queryset(self):
-        query = Subscription.objects.select_related(
-            "user", "course__category", "coupon", "crud_course_type"
-        ).only(
-            "course__course_name",
-            "course__category__category_name",
-            "user__first_name",
-            "user__last_name",
-            "coupon__code",
-            "created_at",
-            "updated_at",
-            "status",
-            "price",
-            "crud_course_type__course_type",
-            "auto_renew",
-            "end_date",
-            "user__mobile_phone",
-        ).order_by("-id")
+        query = (
+            Subscription.objects.select_related(
+                "user", "course__category", "coupon", "crud_course_type"
+            )
+            .only(
+                "course__course_name",
+                "course__category__category_name",
+                "user__first_name",
+                "user__last_name",
+                "coupon__code",
+                "created_at",
+                "updated_at",
+                "status",
+                "price",
+                "crud_course_type__course_type",
+                "auto_renew",
+                "end_date",
+                "user__mobile_phone",
+            )
+            .order_by("-id")
+        )
         if self.request.user.is_staff is False:
             query = query.filter(user=self.request.user)
         return query

@@ -11,7 +11,7 @@ class DiscountSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Discount
-        fields = '__all__'
+        fields = "__all__"
 
     def validate(self, data):
         content_type = data.get("content_type")

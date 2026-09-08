@@ -5,21 +5,33 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('account_app', '0008_alter_privatenotification_options'),
-        ('core_app', '0003_alter_city_state'),
+        ("account_app", "0008_alter_privatenotification_options"),
+        ("core_app", "0003_alter_city_state"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='user',
-            name='city',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='student_city', to='core_app.city'),
+            model_name="user",
+            name="city",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.DO_NOTHING,
+                related_name="student_city",
+                to="core_app.city",
+            ),
         ),
         migrations.AlterField(
-            model_name='user',
-            name='state',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='state', to='core_app.state', verbose_name='استان'),
+            model_name="user",
+            name="state",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.DO_NOTHING,
+                related_name="state",
+                to="core_app.state",
+                verbose_name="استان",
+            ),
         ),
     ]

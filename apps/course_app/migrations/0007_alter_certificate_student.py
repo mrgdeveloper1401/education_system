@@ -5,16 +5,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('account_app', '0009_alter_user_city_alter_user_state'),
-        ('course_app', '0006_alter_coursetypemodel_amount'),
+        ("account_app", "0009_alter_user_city_alter_user_state"),
+        ("course_app", "0006_alter_coursetypemodel_amount"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='certificate',
-            name='student',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, related_name='student_certificates', to='account_app.student'),
+            model_name="certificate",
+            name="student",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.DO_NOTHING,
+                related_name="student_certificates",
+                to="account_app.student",
+            ),
         ),
     ]

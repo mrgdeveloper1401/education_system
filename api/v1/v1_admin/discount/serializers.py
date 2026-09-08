@@ -13,7 +13,7 @@ class CouponSerializer(serializers.ModelSerializer):
 class DiscountSerializer(serializers.ModelSerializer):
     class Meta:
         model = Discount
-        fields = '__all__'
+        fields = "__all__"
 
 
 class DiscountListSerializer(serializers.Serializer):

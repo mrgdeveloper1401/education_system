@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('course_app', '0005_alter_category_category_name_and_more'),
+        ("course_app", "0005_alter_category_category_name_and_more"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='coursetypemodel',
-            name='amount',
+            model_name="coursetypemodel",
+            name="amount",
             field=models.PositiveSmallIntegerField(blank=True, null=True),
         ),
     ]

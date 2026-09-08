@@ -166,15 +166,15 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_FILTER_BACKENDS": ("django_filters.rest_framework.DjangoFilterBackend",),
     "DEFAULT_THROTTLE_CLASSES": (
-        'rest_framework.throttling.AnonRateThrottle',
-        'rest_framework.throttling.UserRateThrottle'
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
     ),
     "DEFAULT_THROTTLE_RATES": {
-        "anon": '30/m',
-        "user": '60/m',
-        'otp-request-per-minutes': '1/min', # یک بار در دو دقیقه
+        "anon": "30/m",
+        "user": "60/m",
+        "otp-request-per-minutes": "1/min",  # یک بار در دو دقیقه
     },
-    "NUM_PROXIES": 1 if not DEBUG else None
+    "NUM_PROXIES": 1 if not DEBUG else None,
 }
 
 SPECTACULAR_SETTINGS = {

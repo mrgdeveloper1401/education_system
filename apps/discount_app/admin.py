@@ -23,7 +23,15 @@ class DiscountAdmin(admin.ModelAdmin):
         return (
             super()
             .get_queryset(request)
-            .only("percent", "start_date", "end_date", "is_active", "created_at", "content_type", "object_id")
+            .only(
+                "percent",
+                "start_date",
+                "end_date",
+                "is_active",
+                "created_at",
+                "content_type",
+                "object_id",
+            )
         )
 
 

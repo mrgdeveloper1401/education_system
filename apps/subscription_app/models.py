@@ -42,7 +42,9 @@ class Subscription(CreateMixin, UpdateMixin, SoftDeleteMixin):
     )
     auto_renew = models.BooleanField(default=False)
     price = models.FloatField(null=True, blank=True)
-    crud_course_type = models.ForeignKey(CourseTypeModel, on_delete=models.DO_NOTHING)
+    crud_course_type = models.ForeignKey(
+        CourseTypeModel, on_delete=models.DO_NOTHING, blank=True, null=True
+    )
 
     def final_price_by_tax_coupon(self, coupon_code):
 

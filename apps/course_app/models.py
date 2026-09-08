@@ -59,7 +59,9 @@ class Category(MP_Node, CreateMixin, UpdateMixin, SoftDeleteMixin):
         upload_to="category_images/%Y/%m/%d", null=True, blank=True
     )
     description = models.CharField(max_length=500, blank=True, null=True)
-    description_slug = models.SlugField(blank=True, null=True, allow_unicode=True, unique=True)
+    description_slug = models.SlugField(
+        blank=True, null=True, allow_unicode=True, unique=True
+    )
     is_publish = models.BooleanField(default=True)
 
     def clean(self):

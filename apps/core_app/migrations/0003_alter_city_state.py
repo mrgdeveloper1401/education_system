@@ -5,15 +5,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core_app', '0002_alter_image_options'),
+        ("core_app", "0002_alter_image_options"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='city',
-            name='state',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, related_name='cites', to='core_app.state', verbose_name='استان'),
+            model_name="city",
+            name="state",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.DO_NOTHING,
+                related_name="cites",
+                to="core_app.state",
+                verbose_name="استان",
+            ),
         ),
     ]

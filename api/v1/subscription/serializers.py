@@ -113,7 +113,8 @@ class PaySubscriptionSerializer(serializers.ModelSerializer):
 
         # بررسی وجود اشتراک با شرایط مورد نظر
         get_sub = (
-            Subscription.objects.filter(id=subscription.id).only(
+            Subscription.objects.filter(id=subscription.id)
+            .only(
                 "user__mobile_phone",
                 "user__email",
                 "user__first_name",
@@ -124,7 +125,9 @@ class PaySubscriptionSerializer(serializers.ModelSerializer):
         )
 
         if not get_sub:
-            raise exceptions.NotFound(detail='subscription not found', code='subscription_not_found')
+            raise exceptions.NotFound(
+                detail="subscription not found", code="subscription_not_found"
+            )
 
         attrs["get_sub"] = get_sub
         return attrs

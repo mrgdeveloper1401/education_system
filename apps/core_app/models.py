@@ -162,7 +162,10 @@ class State(models.Model):
 
 class City(models.Model):
     state = models.ForeignKey(
-        State, on_delete=models.DO_NOTHING, related_name="cites", verbose_name=_("استان")
+        State,
+        on_delete=models.DO_NOTHING,
+        related_name="cites",
+        verbose_name=_("استان"),
     )
     city = models.CharField(_("شهر"), max_length=40, db_index=True)
 

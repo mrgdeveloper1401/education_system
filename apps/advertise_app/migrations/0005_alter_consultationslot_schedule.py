@@ -5,15 +5,18 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('advertise_app', '0004_alter_consultationrequest_slot'),
+        ("advertise_app", "0004_alter_consultationrequest_slot"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='consultationslot',
-            name='schedule',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='consultation_slot', to='advertise_app.consultationschedule'),
+            model_name="consultationslot",
+            name="schedule",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="consultation_slot",
+                to="advertise_app.consultationschedule",
+            ),
         ),
     ]

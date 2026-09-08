@@ -4,20 +4,21 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('course_app', '0004_remove_studentaccesssection_deleted_at_and_more'),
+        ("course_app", "0004_remove_studentaccesssection_deleted_at_and_more"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='category',
-            name='category_name',
+            model_name="category",
+            name="category_name",
             field=models.CharField(max_length=100),
         ),
         migrations.AlterField(
-            model_name='category',
-            name='description_slug',
-            field=models.SlugField(allow_unicode=True, blank=True, null=True, unique=True),
+            model_name="category",
+            name="description_slug",
+            field=models.SlugField(
+                allow_unicode=True, blank=True, null=True, unique=True
+            ),
         ),
     ]

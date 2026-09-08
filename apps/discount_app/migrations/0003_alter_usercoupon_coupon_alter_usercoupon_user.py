@@ -6,21 +6,28 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('discount_app', '0002_remove_discount_deleted_at_and_more'),
+        ("discount_app", "0002_remove_discount_deleted_at_and_more"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='usercoupon',
-            name='coupon',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, related_name='coupon_user_coupon', to='discount_app.coupon'),
+            model_name="usercoupon",
+            name="coupon",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.DO_NOTHING,
+                related_name="coupon_user_coupon",
+                to="discount_app.coupon",
+            ),
         ),
         migrations.AlterField(
-            model_name='usercoupon',
-            name='user',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.DO_NOTHING, related_name='user_coupon', to=settings.AUTH_USER_MODEL),
+            model_name="usercoupon",
+            name="user",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.DO_NOTHING,
+                related_name="user_coupon",
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
     ]
