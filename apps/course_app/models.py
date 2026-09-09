@@ -156,7 +156,7 @@ class Course(CreateMixin, UpdateMixin, SoftDeleteMixin):
         image_changed = True
         if self.pk:
             old = Course.objects.filter(pk=self.pk).only("course_image").first()
-            image_changed = old is None or old.image.name != self.course_image.name
+            image_changed = old is None or old.course_image.name != self.course_image.name
 
         if image_changed:
             self.conv_img_into_webp()
