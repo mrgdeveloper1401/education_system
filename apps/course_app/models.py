@@ -125,7 +125,7 @@ class Course(CreateMixin, UpdateMixin, SoftDeleteMixin):
     project_counter = models.PositiveSmallIntegerField(null=True)
     # price = models.FloatField(help_text=_("قیمت دوره"), blank=True, null=True)
     is_free = models.BooleanField(default=False)
-    facilities = ArrayField(models.CharField(max_length=30), blank=True, null=True)
+    facilities = ArrayField(models.CharField(max_length=255), blank=True, null=True)
     course_level = models.CharField(max_length=13, null=True, blank=True)
     time_course = models.CharField(max_length=10, help_text="مدت زمان دوره", blank=True)
     course_age = models.CharField(max_length=30, help_text="بازه سنی دوره", blank=True)
