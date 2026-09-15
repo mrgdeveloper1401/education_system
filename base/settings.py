@@ -400,3 +400,45 @@ if USE_CORS:
     USE_DEV_CORS = config("USE_DEV_CORS", default=False, cast=bool)
     if USE_DEV_CORS:
         CORS_ALLOWED_ORIGINS.append("http://localhost:3000")
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
+            'style': '{',
+        },
+    },
+
+    'handlers': {
+        'file': {
+            'class': 'logging.FileHandler',
+            'filename': 'error.log',  # مسیر مطلق برای production
+            'formatter': 'verbose',
+            'level': 'ERROR',
+        },
+    },
+
+    'loggers': {
+        # لاگر اصلی جنگو
+        'django': {
+            'handlers': ['file'],  # ← اصلاح شد: 'error' به 'file' تغییر کرد
+            'level': 'ERROR',
+            'propagate': True,
+        },
+        # لاگر مخصوص خطاهای درخواست (500، 404 و...)
+        'django.request': {
+            'handlers': ['file'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+        # لاگر مخصوص امنیت (اختیاری ولی توصیه‌شده)
+        'django.security': {
+            'handlers': ['file'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+    },
+}
