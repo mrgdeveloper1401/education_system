@@ -1,3 +1,4 @@
+from time import time
 from uuid import uuid4
 
 from django.dispatch import receiver
@@ -24,6 +25,13 @@ def create_coach(sender, instance, created, **kwargs):
             Coach.objects.create(
                 user_id=instance.id, coach_number=instance_number.replace("s", "c")
             )
+
+    if instance.is_deleted and not 'del' in instance.mobile_phone:
+        conv_time = int(time())
+        new_mobile_phone = f'del_{instance.mobile_phone}_{conv_time}'
+        print(len(new_mobile_phone))
+        instance.mobile_phone = new_mobile_phone
+        instance.save(update_fields=["mobile_phone", 'updated_at', 'is_deleted', 'deleted_at'])
 
 
 @receiver(post_save, sender=Ticket)

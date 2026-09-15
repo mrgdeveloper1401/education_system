@@ -48,7 +48,7 @@ class Grade(models.TextChoices):
 class User(
     AbstractBaseUser, PermissionsMixin, UpdateMixin, SoftDeleteMixin, CreateMixin
 ):
-    mobile_phone = models.CharField(_("mobile phone"), max_length=15, unique=True)
+    mobile_phone = models.CharField(_("mobile phone"), max_length=30, unique=True)
     first_name = models.CharField(_("first name"), max_length=30, blank=True, null=True)
     last_name = models.CharField(_("last name"), max_length=30, blank=True, null=True)
     email = models.EmailField(
