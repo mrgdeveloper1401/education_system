@@ -170,8 +170,8 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.UserRateThrottle",
     ),
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "30/m",
-        "user": "60/m",
+        "anon": "50/m",
+        "user": "100/m",
         "otp-request-per-minutes": "1/min",  # یک بار در دو دقیقه
     },
     "NUM_PROXIES": 1 if not DEBUG else None,
