@@ -3,9 +3,10 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers, exceptions
 from django.utils.translation import gettext_lazy as _
 
-from apps.account_app.models import Student, User
+from apps.account_app.models import Student, User, Coach
 from apps.course_app.models import Course
 from apps.exam_app.models import Exam, Question, Participation, Choice, Answer
+from apps.exam_app.models import Exam
 
 
 class ExamSerializer(serializers.ModelSerializer):
@@ -79,12 +80,20 @@ class CreateExamSerializer(serializers.ModelSerializer):
         required=False,
     )
     coach_access = serializers.PrimaryKeyRelatedField(
-        queryset=User.objects.filter(is_coach=True).only("mobile_phone")
+        queryset=Coach.objects.only("id", "user_id")
     )
 
     class Meta:
         model = Exam
         exclude = ("is_deleted", "deleted_at", "updated_at")
+
+    def create(self, validated_data):
+        coach_access = validated_data.pop("coach_access")
+        user_access = validated_data.pop("user_access")
+
+        exam = Exam.objects.create(coach_access_id=coach_access.user_id, **validated_data)
+        exam.user_access.set(user_access)
+        return exam
 
 
 class QuestionChoiceSerializer(serializers.ModelSerializer):
