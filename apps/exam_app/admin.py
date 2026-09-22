@@ -13,7 +13,7 @@ class QuestionChoiceInline(admin.TabularInline):
 class ExamAdmin(admin.ModelAdmin):
     list_display = (
         "name",
-        "course",
+        "course_id",
         "start_datetime",
         "exam_end_date",
         "is_done_exam",
@@ -53,7 +53,6 @@ class QuestionAdmin(admin.ModelAdmin):
     raw_id_fields = ("exam",)
     show_full_result_count = False
     list_display = (
-        "exam",
         "exam_id",
         "id",
         "is_active",
@@ -88,9 +87,9 @@ class QuestionAdmin(admin.ModelAdmin):
 @admin.register(models.Participation)
 class ParticipationAdmin(admin.ModelAdmin):
     list_display = (
-        "student",
+        "student_id",
         "get_student_phone",
-        "exam",
+        "exam_id",
         "score",
         "created_at",
         "is_access",
@@ -140,7 +139,7 @@ class ChoiceAdmin(admin.ModelAdmin):
 class AnswerAdmin(admin.ModelAdmin):
     raw_id_fields = ("participation", "question", "user")
     filter_horizontal = ("selected_choices",)
-    list_display = ("participation", "user", "given_score", "created_at")
+    list_display = ("participation_id", "user_id", "given_score", "created_at")
     list_select_related = ("participation", "question", "user")
     list_per_page = 30
     show_full_result_count = False

@@ -138,7 +138,6 @@ class ExamNameSerializer(serializers.ModelSerializer):
 
 
 class ParticipationSerializer(serializers.ModelSerializer):
-    exam = serializers.StringRelatedField(read_only=True)
     exam_time = serializers.SerializerMethodField()
     is_done = serializers.SerializerMethodField()
     exam_questions_count = serializers.SerializerMethodField()
@@ -150,10 +149,16 @@ class ParticipationSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.IntegerField())
     def get_exam_questions_count(self, obj):
+        val = getattr(obj, "exam_questions_count", None)
+        if val is None:
+            return 0
         return obj.exam_questions_count
 
     @extend_schema_field(serializers.IntegerField())
     def get_user_answer_count(self, obj):
+        val = getattr(obj, "user_answer_count", None)
+        if val is None:
+            return 0
         return obj.user_answer_count
 
     @extend_schema_field(serializers.BooleanField())
@@ -176,7 +181,7 @@ class ParticipationSerializer(serializers.ModelSerializer):
             "exam_questions_count",
             "user_answer_count",
         )
-        read_only_fields = ("student", "is_access", "score")
+        read_only_fields = ("student", "is_access", "score", "exam")
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
