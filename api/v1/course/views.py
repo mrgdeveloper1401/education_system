@@ -183,6 +183,7 @@ class PurchasesViewSet(viewsets.ReadOnlyModelViewSet):
             )
             .only("section__cover_image", "section__title", "is_access")
             .select_related("section")
+            .order_by("id")
         )
         serializer = serializers.StudentAccessSectionSerializer(sections, many=True)
         return response.Response(serializer.data)
