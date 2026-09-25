@@ -233,6 +233,7 @@ class AnswerViewSet(
                 "choice_file",
                 "created_at",
             )
+            .order_by("-id")
         )
 
     def get_serializer_context(self):
