@@ -17,6 +17,7 @@ services:
       timeout: 5s
       retries: 2
       start_period: 5s
+    mem_limit: 800m
 
   redis:
     container_name: education_redis
@@ -25,8 +26,8 @@ services:
       redis-server
       --loglevel warning
       --appendonly no
+      --maxmemory 450m
       --save ""
-      --maxmemory 2048mb
       --maxmemory-policy allkeys-lru
     expose:
       - 6379
@@ -36,6 +37,7 @@ services:
       timeout: 5s
       retries: 2
       start_period: 5s
+    mem_limit: 500m
 
   nginx:
     container_name: education_nginx
@@ -55,6 +57,7 @@ services:
     depends_on:
       app:
         condition: service_started
+    mem_limit: 200m
 
   bouncer:
     container_name: pg_bouncer
@@ -62,16 +65,18 @@ services:
     image: docker.arvancloud.ir/edoburu/pgbouncer
     environment:
       - DATABASE_URL=postgres://${POSTDB_USER}:${POSTDB_PASSWORD}@${BOUNCER_DB_HOST}:${BOUNCER_DB_PORT}/${POSTDB_NAME}
-      - POOL_MODE=transaction
+      - POOL_MODE=${POOL_MODE}
       - MAX_CLIENT_CONN=${BOUNCER_MAX_CLIENT_CONN}
       - DEFAULT_POOL_SIZE=${BOUNCER_DEFAULT_POOL_SIZE}
-      - AUTH_TYPE=scram-sha-256
-      - LISTEN_PORT=6432
+      - AUTH_TYPE=${AUTH_TYPE}
+      - LISTEN_PORT=${LISTEN_PORT}
+      - MIN_POOL_SIZE=${MIN_POOL_SIZE}
     expose:
       - 6432
     depends_on:
       db:
         condition: service_healthy
+    mem_limit: 100m
 
   app:
     container_name: django
@@ -84,13 +89,13 @@ services:
       - "8000:8000"
     volumes:
       - static_files:/home/app/staticfiles
-    env_file: ".env"
     restart: always
     depends_on:
       bouncer:
         condition: service_started
       redis:
         condition: service_healthy
+    mem_limit: 900m
 
   celery:
     container_name: education_celery
@@ -99,24 +104,12 @@ services:
       context: .
       dockerfile: dockerfile/prod/celery/Dockerfile
     entrypoint: "celery -A base worker -l INFO"
-    env_file: ".env"
     depends_on:
       redis:
         condition: service_healthy
       app:
         condition: service_started
-#
-#  celery_beat:
-#    container_name: education_celery_beat
-#    restart: always
-#    build:
-#      context: .
-#      dockerfile: dockerfile/prod/celery/Dockerfile
-#    depends_on:
-#      celery:
-#        condition: service_started
-#    entrypoint: "celery -A base beat"
-#    env_file: ".env"
+    mem_limit: 900m
 
   flower:
     container_name: education_flower
@@ -128,7 +121,12 @@ services:
       celery:
         condition: service_started
     entrypoint: "celery -A base flower"
-    env_file: "env_folder/flower.env"
+    environment:
+      - FLOWER_PORT=${FLOWER_PORT}
+      - FLOWER_ADDRESS=${FLOWER_ADDRESS}
+      - FLOWER_BASIC_AUTH=4{FLOWER_BASIC_AUTH}
+      - FLOWER_URL_PREFIX=${FLOWER_URL_PREFIX}
+    mem_limit: 400m
 
 volumes:
   static_files:
