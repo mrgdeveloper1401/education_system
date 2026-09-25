@@ -95,6 +95,6 @@ class AnswerViewSet(
         "topic",
         "created_at",
         "updated_at",
-    )
+    ).order_by("-id")
     permission_classes = (IsAdminUser,)
     pagination_class = AnswerPagination
