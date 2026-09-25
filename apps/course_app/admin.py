@@ -484,6 +484,8 @@ class StudentEnrollmentAdmin(admin.ModelAdmin):
         "student",
         "lesson_course",
     )
+    search_fields = ("=student__id",)
+    search_help_text = _("برای جست و جو میتوانید از ایدی دانش اموز استفاده کنید")
 
     def get_queryset(self, request):
         return (
