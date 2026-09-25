@@ -109,7 +109,7 @@ services:
         condition: service_healthy
       app:
         condition: service_started
-    mem_limit: 900m
+    mem_limit: 800m
 
   flower:
     container_name: education_flower
