@@ -9,7 +9,6 @@ from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.db import models
 from django.utils import timezone
-from rest_framework import exceptions
 from django.utils.translation import gettext_lazy as _
 from django.core.validators import (
     FileExtensionValidator,

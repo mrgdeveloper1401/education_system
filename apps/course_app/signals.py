@@ -17,6 +17,7 @@ from .models import (
 
 @receiver(post_save, sender=SendSectionFile)
 def next_section_access(sender, instance, **kwargs):
+    """دسترسی به سکشن بعدی"""
     if instance.send_file_status == SendFileChoices.accepted and instance.score > 60:
         get_student_section_access = StudentAccessSection.objects.filter(
             student=instance.student, section=instance.section_file.section

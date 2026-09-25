@@ -495,7 +495,6 @@ class StudentEnrollmentAdmin(admin.ModelAdmin):
                 "student_status",
                 "created_at",
                 "updated_at",
-                "student__referral_code",
                 "lesson_course__class_name",
             )
         )

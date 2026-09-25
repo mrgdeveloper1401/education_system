@@ -324,7 +324,7 @@ CACHES = {
             "TIMEOUT": config("CACHE_DEFAULT_TIMEOUT", cast=int, default=1209600),
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
             "CONNECTION_POOL_KWARGS": {
-                "max_connections": config("REDIS_MAX_CONNECTION", cast=int, default=20),
+                "max_connections": config("REDIS_MAX_CONNECTION", cast=int, default=15),
                 "retry_on_timeout": config(
                     "REDIS_DEFAULT_POOL_RETRY_TIMEOUT", default=True, cast=bool
                 ),
