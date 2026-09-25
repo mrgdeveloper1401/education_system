@@ -246,11 +246,11 @@ class LessonCourse(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
 class StudentEnrollment(CreateMixin, UpdateMixin):
     student = models.ForeignKey(
-        Student, on_delete=models.DO_NOTHING, related_name="student_enrollment"
+        Student, on_delete=models.CASCADE, related_name="student_enrollment"
     )
     lesson_course = models.ForeignKey(
         LessonCourse,
-        on_delete=models.DO_NOTHING,
+        on_delete=models.CASCADE,
         related_name="lesson_course_enrollment",
     )
     student_status = models.CharField(
@@ -387,13 +387,13 @@ class SectionFile(CreateMixin, UpdateMixin, SoftDeleteMixin):
 class StudentAccessSection(CreateMixin, UpdateMixin):
     student = models.ForeignKey(
         Student,
-        on_delete=models.DO_NOTHING,
+        on_delete=models.CASCADE,
         related_name="student_access_section",
         limit_choices_to={"is_active": True},
     )
     section = models.ForeignKey(
         Section,
-        on_delete=models.DO_NOTHING,
+        on_delete=models.CASCADE,
         related_name="student_section",
         limit_choices_to={"is_publish": True},
     )
