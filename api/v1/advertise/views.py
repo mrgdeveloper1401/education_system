@@ -85,16 +85,20 @@ class AnswerViewSet(
     GenericViewSet,
 ):
     serializer_class = ConsultationRequestAnswerSerializer
-    queryset = ConsultationRequest.objects.select_related("slot").only(
-        "slot__is_available",
-        "slot__date",
-        "mobile_phone",
-        "first_name",
-        "last_name",
-        "is_answer",
-        "topic",
-        "created_at",
-        "updated_at",
-    ).order_by("-id")
+    queryset = (
+        ConsultationRequest.objects.select_related("slot")
+        .only(
+            "slot__is_available",
+            "slot__date",
+            "mobile_phone",
+            "first_name",
+            "last_name",
+            "is_answer",
+            "topic",
+            "created_at",
+            "updated_at",
+        )
+        .order_by("-id")
+    )
     permission_classes = (IsAdminUser,)
     pagination_class = AnswerPagination

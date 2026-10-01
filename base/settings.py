@@ -280,7 +280,7 @@ if USE_CELERY:
         "CELERY_ENABLE_UTC", cast=bool, default=True
     )  # اگر True باشد، Celery زمان‌ها را بر اساس UTC مدیریت می‌کند
     CELERY_WORKER_CONCURRENCY = config(
-        "WORKER_CONCURRENCY", cast=int, default=8
+        "WORKER_CONCURRENCY", cast=int, default=4
     )  # تعداد پردازش/ورکر همزمان برای اجرای تسک‌ها
     CELERY_WORKER_MAX_TASKS_PER_CHILD = config(
         "WORKER_MAX_TASKS_PER_CHILD", cast=int, default=1000

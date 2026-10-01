@@ -91,7 +91,9 @@ class CreateExamSerializer(serializers.ModelSerializer):
         coach_access = validated_data.pop("coach_access")
         user_access = validated_data.pop("user_access")
 
-        exam = Exam.objects.create(coach_access_id=coach_access.user_id, **validated_data)
+        exam = Exam.objects.create(
+            coach_access_id=coach_access.user_id, **validated_data
+        )
         exam.user_access.set(user_access)
         return exam
 

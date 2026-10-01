@@ -5,15 +5,16 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('course_app', '0007_alter_certificate_student'),
+        ("course_app", "0007_alter_certificate_student"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='course',
-            name='facilities',
-            field=django.contrib.postgres.fields.ArrayField(base_field=models.CharField(max_length=255), blank=True, null=True),
+            model_name="course",
+            name="facilities",
+            field=django.contrib.postgres.fields.ArrayField(
+                base_field=models.CharField(max_length=255), blank=True, null=True
+            ),
         ),
     ]

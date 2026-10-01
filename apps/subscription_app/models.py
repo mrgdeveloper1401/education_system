@@ -28,7 +28,8 @@ class Subscription(CreateMixin, UpdateMixin, SoftDeleteMixin):
         on_delete=models.DO_NOTHING,
         related_name="course_subscription",
         null=True,
-    )
+        blank=True,
+    )  # TODO, remove this field
     end_date = models.DateField()
     coupon = models.ForeignKey(
         Coupon,

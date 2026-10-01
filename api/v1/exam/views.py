@@ -44,7 +44,8 @@ class ExamViewSet(viewsets.ModelViewSet):
                 "start_datetime",
                 "number_of_time",
                 "start_datetime",
-            ).order_by("-id")
+            )
+            .order_by("-id")
         )
         if self.request.user.is_coach is False and user.is_staff is False:
             queryset = queryset.filter(

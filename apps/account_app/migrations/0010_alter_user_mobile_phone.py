@@ -4,15 +4,16 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('account_app', '0009_alter_user_city_alter_user_state'),
+        ("account_app", "0009_alter_user_city_alter_user_state"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='user',
-            name='mobile_phone',
-            field=models.CharField(max_length=25, unique=True, verbose_name='mobile phone'),
+            model_name="user",
+            name="mobile_phone",
+            field=models.CharField(
+                max_length=25, unique=True, verbose_name="mobile phone"
+            ),
         ),
     ]

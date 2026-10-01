@@ -1,14 +1,19 @@
+from datetime import timedelta
+
 from decouple import config
 from django.core.cache import cache
+from django.db import transaction
+from django.utils import timezone
 from django.utils.crypto import get_random_string
 from rest_framework import serializers, exceptions
 
 from apps.account_app.tasks import send_otp_sms_task
 from apps.account_app.models import User
-from apps.course_app.models import Course
+from apps.course_app.models import Course, CourseTypeModel
 from apps.order_app.models import Order, CourseSignUp
 from apps.order_app.tasks import send_successfully_signup_task, process_referral
 from base.utils.config import generate_otp_code, get_client_ip
+from apps.subscription_app.models import Subscription
 
 
 # TODO, move into config file
@@ -75,6 +80,8 @@ class CourseSignUpSerializer(serializers.ModelSerializer):
                 last_name=validated_data["last_name"],
             )
 
+            get_user = user
+
             # send sms (phone and password) for successfully signup
             send_successfully_signup_task.delay(
                 phone=user.mobile_phone,
@@ -85,6 +92,7 @@ class CourseSignUpSerializer(serializers.ModelSerializer):
 
         else:
             # generate code
+            import ipdb;ipdb.set_trace()
             code = generate_otp_code()
             user_ip = get_client_ip(self.context["request"])
             cache_key = f"otp_{get_user.mobile_phone}_{code}_{user_ip}"
@@ -104,5 +112,41 @@ class CourseSignUpSerializer(serializers.ModelSerializer):
                 referral_code=referral_code, mobile_phone=mobile_phone
             )
 
+        # create subscription
+        with transaction.atomic():
+            course_id = validated_data.get("course").id
+
+            course_type = (
+                CourseTypeModel.objects.filter(course_id=course_id)
+                .values("price", "amount", "plan_type", "id")
+                .first()
+            )
+            if not course_type:
+                raise exceptions.NotFound('crud course type not found')
+
+            amount = course_type.get("amount")
+            plan_type = course_type.get("plan_type")
+            course_type_id = course_type.get("id")
+
+            Subscription.objects.create(
+                user_id=get_user.id,
+                course_id=course_id,
+                price=course_type.get("price"),
+                end_date=self._calc_end_date(amount=amount, plan_type=plan_type),
+                crud_course_type_id=course_type_id
+            )
+
         # return data
         return CourseSignUp.objects.create(**validated_data)
+
+    def _calc_end_date(self, amount, plan_type):
+        end_date = timezone.now()
+
+        if plan_type == 'month':
+            end_date += timedelta(days=amount * 30)
+        elif plan_type == 'year':
+            end_date += timedelta(days=amount * 365)
+        else:
+            end_date += timedelta(days=amount)
+
+        return end_date
