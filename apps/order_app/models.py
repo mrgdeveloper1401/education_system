@@ -1,13 +1,19 @@
 from django.db import models
 
-from apps.account_app.models import User
 from apps.core_app.models import CreateMixin, UpdateMixin, SoftDeleteMixin
-from apps.course_app.models import Course
+from apps.course_app.models import Course, CourseTypeModel
 
 
 class CourseSignUp(CreateMixin, UpdateMixin, SoftDeleteMixin):
-    course = models.ForeignKey(
-        Course, on_delete=models.DO_NOTHING, related_name="course_signup_one"
+    # course = models.ForeignKey(
+    #     Course, on_delete=models.DO_NOTHING, related_name="course_signup_one"
+    # )
+    # TODO, when clean migration remove this field
+    course_type = models.ForeignKey(
+        CourseTypeModel,
+        on_delete=models.DO_NOTHING,
+        related_name="course_signup",
+        null=True,
     )
     mobile_phone = models.CharField(max_length=15)
     first_name = models.CharField(max_length=100)

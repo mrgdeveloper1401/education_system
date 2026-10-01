@@ -31,17 +31,17 @@ class OrderAdmin(admin.ModelAdmin):
 @admin.register(models.CourseSignUp)
 class CourseSignUpAdmin(admin.ModelAdmin):
     list_display = (
-        "course_id",
+        "course_type_id",
         "mobile_phone",
         "first_name",
         "last_name",
         "have_account",
         "created_at",
     )
-    list_display_links = ("course_id", "mobile_phone")
+    list_display_links = ("course_type_id", "mobile_phone")
     search_fields = ("=mobile_phone",)
     list_per_page = 20
-    raw_id_fields = ("course",)
+    raw_id_fields = ("course_type",)
     search_help_text = _("برای جست و جو میتوانید از شماره موبایل استفاده کنید")
     show_full_result_count = False
 
