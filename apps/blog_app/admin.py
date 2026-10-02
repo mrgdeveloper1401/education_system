@@ -24,7 +24,7 @@ class CategoryAdmin(TreeAdmin, ImportExportModelAdmin):
 @admin.register(models.PostBlog)
 class BlogPostAdmin(admin.ModelAdmin):
     raw_id_fields = ("category",)
-    list_display = ("category", "post_title", "is_publish", "created_at")
+    list_display = ("category_id", "post_title", "is_publish", "created_at")
     filter_horizontal = ("tags", "author")
     list_select_related = ("category",)
     list_per_page = 20

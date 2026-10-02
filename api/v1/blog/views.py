@@ -335,14 +335,16 @@ class SeoPostBlogViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     serializer_class = SeoPostBlogSerializer
 
     def get_queryset(self):
-        query = PostBlog.objects.filter(is_publish=True).only(
+        return PostBlog.objects.filter(is_publish=True).only(
             "post_title", "post_slug", "created_at", "updated_at"
         )
 
+    def list(self, request, *args, **kwargs):
         cache_key = "seo_blog_list_response"
         cache_response = cache.get(cache_key)
         if cache_response:
-            return cache_response
+            return Response(cache_response)
         else:
-            cache.set(cache_key, query, 60 * 60 * 24)
-            return query
+            res = super().list(request, *args, **kwargs)
+            cache.set(cache_key, res.data, 60 * 60 * 24)
+            return res

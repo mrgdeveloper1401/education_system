@@ -5,20 +5,24 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('course_app', '0009_alter_studentaccesssection_section_and_more'),
-        ('order_app', '0002_alter_coursesignup_course_alter_order_course'),
+        ("course_app", "0009_alter_studentaccesssection_section_and_more"),
+        ("order_app", "0002_alter_coursesignup_course_alter_order_course"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='coursesignup',
-            name='course',
+            model_name="coursesignup",
+            name="course",
         ),
         migrations.AddField(
-            model_name='coursesignup',
-            name='course_type',
-            field=models.ForeignKey(null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='course_signup', to='course_app.coursetypemodel'),
+            model_name="coursesignup",
+            name="course_type",
+            field=models.ForeignKey(
+                null=True,
+                on_delete=django.db.models.deletion.DO_NOTHING,
+                related_name="course_signup",
+                to="course_app.coursetypemodel",
+            ),
         ),
     ]
