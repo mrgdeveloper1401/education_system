@@ -18,7 +18,7 @@ class CouponViewSet(viewsets.ModelViewSet):
     pagination_class = CommonPagination
 
     def get_queryset(self):
-        return models.Coupon.objects.defer("is_deleted", "deleted_at")
+        return models.Coupon.objects.defer("is_deleted", "deleted_at").order_by("id")
 
     def filter_queryset(self, queryset):
         code = self.request.query_params.get("code", None)
