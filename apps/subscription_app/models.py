@@ -65,7 +65,7 @@ class Subscription(CreateMixin, UpdateMixin, SoftDeleteMixin):
         tax_value = 10
         # print(self.price)
 
-        price_tax = (self.price + (self.price * tax_value) / 100) * 10
+        price_tax = (self.price + (self.price * tax_value) / 100)
 
         if coupon:
             get_coupon = coupon.last()

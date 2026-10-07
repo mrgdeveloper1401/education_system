@@ -36,7 +36,7 @@ class Zibal(Gateway):
         data = {
             "merchant": self.api_key,
             "callbackUrl": self.call_back_url,
-            "amount": self.amount,
+            "amount": self.amount * 10,
         }
         response = httpx.post(
             url=self.ZIBAL_REQUEST_URL, headers=self.headers, json=data
