@@ -17,7 +17,7 @@ services:
       timeout: 5s
       retries: 2
       start_period: 5s
-    mem_limit: 800m
+    mem_limit: 1024m
 
   redis:
     container_name: education_redis
@@ -37,7 +37,7 @@ services:
       timeout: 5s
       retries: 2
       start_period: 5s
-    mem_limit: 500m
+    mem_limit: 300m
 
   nginx:
     container_name: education_nginx
@@ -95,7 +95,7 @@ services:
         condition: service_started
       redis:
         condition: service_healthy
-    mem_limit: 900m
+    mem_limit: 1024m
 
   celery:
     container_name: education_celery
@@ -109,7 +109,7 @@ services:
         condition: service_healthy
       app:
         condition: service_started
-    mem_limit: 800m
+    mem_limit: 600m
 
   flower:
     container_name: education_flower
@@ -126,7 +126,7 @@ services:
       - FLOWER_ADDRESS=${FLOWER_ADDRESS}
       - FLOWER_BASIC_AUTH=4{FLOWER_BASIC_AUTH}
       - FLOWER_URL_PREFIX=${FLOWER_URL_PREFIX}
-    mem_limit: 400m
+    mem_limit: 300m
 
 volumes:
   static_files:
