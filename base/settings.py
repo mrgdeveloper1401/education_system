@@ -134,9 +134,9 @@ DATABASES = {
         "PASSWORD": config("POSTDB_PASSWORD", cast=str, default="postgres"),
         "HOST": config("POSTDB_HOST", cast=str, default="localhost"),
         "PORT": config("POSTDB_PORT", cast=int, default=6432),
-        "CONN_MAX_AGE": 0,
+        "CONN_MAX_AGE": config("CONN_MAX_AGE", cast=int, default=60),
         "OPTIONS": {
-            "connect_timeout": 5,
+            "connect_timeout": config("CONNECT_TIMEOUT", cast=int, default=5),
         },
     }
 }

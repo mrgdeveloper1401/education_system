@@ -101,3 +101,11 @@ class ConsultationRequestAnswerSerializer(serializers.ModelSerializer):
     class Meta:
         model = ConsultationRequest
         exclude = ("deleted_at", "is_deleted")
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data.pop('slot', None)
+
+        data['slot'] = instance.slot.date
+
+        return data
