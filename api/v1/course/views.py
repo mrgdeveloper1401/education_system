@@ -1282,12 +1282,12 @@ class AccessSectionOneView(views.APIView):
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        course_id = serializer.validated_data["course_id"]
+        lesson_course_id = serializer.validated_data["lesson_course_id"]
 
         try:
             access = unlock_first_section_for_student(
                 student=student,
-                course_id=course_id
+                lesson_course_id=lesson_course_id
             )
         except Exception as e:
             return response.Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)

@@ -892,9 +892,9 @@ class CertificateValidateSerializer(serializers.Serializer):
 
 
 class UnlockFirstSectionSerializer(serializers.Serializer):
-    course_id = serializers.IntegerField()
+    lesson_course_id = serializers.IntegerField()
 
-    def validate_course_id(self, value):
-        if not Course.objects.filter(id=value, is_publish=True).exists():
+    def validate_lesson_course_id(self, value):
+        if not LessonCourse.objects.filter(id=value, is_active=True).exists():
             raise serializers.ValidationError("دوره مورد نظر یافت نشد.")
         return value
