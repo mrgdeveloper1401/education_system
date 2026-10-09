@@ -255,6 +255,7 @@ class SendSectionFileAdmin(admin.ModelAdmin):
 class StudentAccessSectionAdmin(admin.ModelAdmin):
     show_full_result_count = False
     list_display = (
+        "id",
         "student_id",
         "section_id",
         "get_section_name",
@@ -273,6 +274,7 @@ class StudentAccessSectionAdmin(admin.ModelAdmin):
     search_help_text = _("برای جست و جو میتوانید از شماره دانشجویی استفاده کنید")
     list_select_related = ("section__course",)
     list_display_links = (
+        "id",
         "student_id",
         "section_id",
         "get_section_name",
