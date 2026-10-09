@@ -104,8 +104,8 @@ class ConsultationRequestAnswerSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        data.pop('slot', None)
+        data.pop("slot", None)
 
-        data['slot'] = instance.slot.date
+        data["slot"] = instance.slot.date
 
         return data

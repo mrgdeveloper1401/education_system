@@ -86,5 +86,10 @@ urlpatterns = [
         views.CertificateValidateView.as_view(),
         name="certificate_validate",
     ),
+    path(
+        "access_one_section/",
+        views.AccessSectionOneView.as_view(),
+        name="access_one_section",
+    ),
 ]
 urlpatterns += router.urls

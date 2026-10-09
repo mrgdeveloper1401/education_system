@@ -48,6 +48,7 @@ from apps.course_app.models import (
     CourseTypeModel,
     StudentEnrollment,
 )
+from apps.course_app.services import unlock_first_section_for_student
 from .filters import LessonCourseFilter
 
 from .pagination import CommentPagination
@@ -1263,3 +1264,39 @@ class CertificateValidateView(views.APIView):
             return response.Response(
                 data={"message": "certificate validate successfully"}
             )
+
+
+class AccessSectionOneView(views.APIView):
+    permission_classes = (permissions.IsAuthenticated,)
+    serializer_class = serializers.UnlockFirstSectionSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        # دریافت دانش‌آموز از روی کاربر لاگین‌شده
+        student = getattr(request.user, "student", None)
+        if not student:
+            return response.Response(
+                {"detail": "پروفایل دانش‌آموز برای این کاربر یافت نشد."},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        course_id = serializer.validated_data["course_id"]
+
+        try:
+            access = unlock_first_section_for_student(
+                student=student,
+                course_id=course_id
+            )
+        except Exception as e:
+            return response.Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+        return response.Response(
+            {
+                "success": True,
+                "section_id": access.section_id,
+                "is_access": access.is_access
+            },
+            status=status.HTTP_200_OK
+        )

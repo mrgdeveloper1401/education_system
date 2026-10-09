@@ -269,7 +269,7 @@ class StudentAccessSectionAdmin(admin.ModelAdmin):
         "student",
         "section",
     )
-    search_fields = ("=student__student_number",)
+    search_fields = ("=student__student_number", "=student__id")
     search_help_text = _("برای جست و جو میتوانید از شماره دانشجویی استفاده کنید")
     list_select_related = ("section__course",)
     list_display_links = (

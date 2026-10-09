@@ -889,3 +889,12 @@ class ListCourseIdTitleSerializer(serializers.ModelSerializer):
 
 class CertificateValidateSerializer(serializers.Serializer):
     uuid_field = serializers.UUIDField()
+
+
+class UnlockFirstSectionSerializer(serializers.Serializer):
+    course_id = serializers.IntegerField()
+
+    def validate_course_id(self, value):
+        if not Course.objects.filter(id=value, is_publish=True).exists():
+            raise serializers.ValidationError("دوره مورد نظر یافت نشد.")
+        return value
