@@ -1279,24 +1279,25 @@ class AccessSectionOneView(views.APIView):
         if not student:
             return response.Response(
                 {"detail": "پروفایل دانش‌آموز برای این کاربر یافت نشد."},
-                status=status.HTTP_403_FORBIDDEN
+                status=status.HTTP_403_FORBIDDEN,
             )
 
         lesson_course_id = serializer.validated_data["lesson_course_id"]
 
         try:
             access = unlock_first_section_for_student(
-                student=student,
-                lesson_course_id=lesson_course_id
+                student=student, lesson_course_id=lesson_course_id
             )
         except Exception as e:
-            return response.Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+            return response.Response(
+                {"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST
+            )
 
         return response.Response(
             {
                 "success": True,
                 "section_id": access.section_id,
-                "is_access": access.is_access
+                "is_access": access.is_access,
             },
-            status=status.HTTP_200_OK
+            status=status.HTTP_200_OK,
         )

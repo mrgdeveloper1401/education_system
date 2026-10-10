@@ -215,7 +215,7 @@ class SectionScoreAdmin(admin.ModelAdmin):
         "section",
         "student",
     )
-    search_fields = ("=section__id", '=student__id')
+    search_fields = ("=section__id", "=student__id")
     search_help_text = _("برای جست و جو از ایدی سکشن استفاده کنید یا ایدی دانش اموز")
 
 

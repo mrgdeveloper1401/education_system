@@ -17,18 +17,35 @@ from .models import (
 
 @receiver(post_save, sender=SendSectionFile)
 def next_section_access(sender, instance, **kwargs):
-    """دسترسی به سکشن بعدی"""
-    def _handle_next_section():
-        if instance.send_file_status == SendFileChoices.accepted and instance.score > 60:
-            get_student_section_access = StudentAccessSection.objects.filter(
-                student_id=instance.student_id, section_id=instance.section_file.section_id
-            ).first()
+    """دسترسی به سکشن بعدی به صورت اصولی و بدون اتکا به id+1"""
 
-            if get_student_section_access:
-                StudentAccessSection.objects.filter(
-                    id=get_student_section_access.id + 1
-                ).update(
-                    is_access=True,
+    def _handle_next_section():
+        # بررسی وضعیت قبولی (با احتساب مساوی ۶۰)
+        if (
+            instance.send_file_status == SendFileChoices.accepted
+            and instance.score is not None
+            and instance.score >= 60
+        ):
+            current_section = instance.section_file.section
+
+            # ۱. پیدا کردن سکشن بعدی در همان درس
+            # نکته: اگر فیلد order_number یا created_at داری از آن استفاده کن، در غیر این صورت بر اساس id
+            next_section = (
+                Section.objects.filter(
+                    course_id=current_section.course_id,
+                    is_publish=True,
+                    id__gt=current_section.id,
+                )
+                .order_by("id")
+                .first()
+            )
+
+            # ۲. اگر سکشن بعدی وجود دارد، دسترسی را باز کن
+            if next_section:
+                StudentAccessSection.objects.update_or_create(
+                    student_id=instance.student_id,
+                    section_id=next_section.id,
+                    defaults={"is_access": True},
                 )
 
     transaction.on_commit(_handle_next_section)
@@ -58,7 +75,9 @@ def create_student_section_score(sender, instance, **kwargs):
 def create_admin_notification_when_cancel_student(sender, instance, created, **kwargs):
     def _handle_notification():
         if instance.cancellation_alert:
-            admin_user = User.objects.filter(is_staff=True).only("is_staff", "mobile_phone")
+            admin_user = User.objects.filter(is_staff=True).only(
+                "is_staff", "mobile_phone"
+            )
             lst = [
                 PrivateNotification(
                     user=i,
@@ -89,11 +108,11 @@ def access_student_access_section(sender, instance, created, **kwargs):
 
             for i in lesson_course_sections:
                 if not StudentAccessSection.objects.filter(
-                        student_id=instance.student_id, section_id=i.id
+                    student_id=instance.student_id, section_id=i.id
                 ).exists():
                     create_student_access_section.append(
                         StudentAccessSection(
-                            student_id=instance.student,
+                            student_id=instance.student_id,
                             section_id=i.id,
                         )
                     )
@@ -126,9 +145,9 @@ def create_user_after_signup_course(sender, instance, created, **kwargs):
                 referral_code = instance.referral_code
                 if referral_code:
                     # get user
-                    user_referral = User.objects.filter(referral_code=referral_code).only(
-                        "referral_code", "mobile_phone"
-                    )
+                    user_referral = User.objects.filter(
+                        referral_code=referral_code
+                    ).only("referral_code", "mobile_phone")
 
                     if user_referral:
                         Invitation.objects.create(

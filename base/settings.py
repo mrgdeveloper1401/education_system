@@ -418,31 +418,28 @@ if USE_CORS:
         CORS_ALLOWED_ORIGINS.append("http://localhost:3000")
 
 LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-
-    'formatters': {
-        'verbose': {
-            'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
-            'style': '{',
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "{levelname} {asctime} {module} {process:d} {thread:d} {message}",
+            "style": "{",
         },
     },
-
-    'handlers': {
-        'file': {
-            'class': 'logging.FileHandler',
-            'filename': 'error.log',  # مسیر مطلق برای production
-            'formatter': 'verbose',
-            'level': 'ERROR',
+    "handlers": {
+        "file": {
+            "class": "logging.FileHandler",
+            "filename": "error.log",  # مسیر مطلق برای production
+            "formatter": "verbose",
+            "level": "ERROR",
         },
     },
-
-    'loggers': {
+    "loggers": {
         # لاگر اصلی جنگو
-        'django': {
-            'handlers': ['file'],  # ← اصلاح شد: 'error' به 'file' تغییر کرد
-            'level': 'ERROR',
-            'propagate': True,
+        "django": {
+            "handlers": ["file"],  # ← اصلاح شد: 'error' به 'file' تغییر کرد
+            "level": "ERROR",
+            "propagate": True,
         },
         # لاگر مخصوص خطاهای درخواست (500، 404 و...)
         # 'django.request': {
