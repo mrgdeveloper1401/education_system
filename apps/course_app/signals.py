@@ -20,7 +20,7 @@ def next_section_access(sender, instance, **kwargs):
     """دسترسی به سکشن بعدی"""
     if instance.send_file_status == SendFileChoices.accepted and instance.score > 60:
         get_student_section_access = StudentAccessSection.objects.filter(
-            student=instance.student, section=instance.section_file.section
+            student_id=instance.student_id, section_id=instance.section_file.section_id
         ).first()
 
         if get_student_section_access:
@@ -35,15 +35,15 @@ def next_section_access(sender, instance, **kwargs):
 def create_student_section_score(sender, instance, **kwargs):
     if instance.score and instance.score >= 60:
         score = StudentSectionScore.objects.filter(
-            student=instance.student,
-            section=instance.section_file.section,
+            student_id=instance.student_id,
+            section_id=instance.section_file.section_id,
         )
         if score:
             score.update(score=instance.score)
         else:
             StudentSectionScore.objects.create(
-                student=instance.student,
-                section=instance.section_file.section,
+                student_id=instance.student_id,
+                section_id=instance.section_file.section_id,
                 score=instance.score,
             )
 
@@ -79,12 +79,12 @@ def access_student_access_section(sender, instance, created, **kwargs):
 
         for i in lesson_course_sections:
             if not StudentAccessSection.objects.filter(
-                student=instance.student, section=i
+                student_id=instance.student_id, section_id=i.id
             ).exists():
                 create_student_access_section.append(
                     StudentAccessSection(
-                        student=instance.student,
-                        section=i,
+                        student_id=instance.student,
+                        section_id=i.id,
                     )
                 )
 
