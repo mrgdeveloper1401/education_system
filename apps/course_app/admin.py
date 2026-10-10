@@ -204,15 +204,19 @@ class SectionScoreAdmin(admin.ModelAdmin):
     show_full_result_count = False
     list_display = (
         "section_id",
+        "student_id",
         "score",
         "created_at",
     )
+    list_display_links = list_display
     list_per_page = 20
     list_filter = ("created_at",)
     raw_id_fields = (
         "section",
         "student",
     )
+    search_fields = ("=section__id", '=student__id')
+    search_help_text = _("برای جست و جو از ایدی سکشن استفاده کنید یا ایدی دانش اموز")
 
 
 @admin.register(models.PresentAbsent)
