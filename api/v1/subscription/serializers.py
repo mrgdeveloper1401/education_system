@@ -197,9 +197,6 @@ class PaySubscriptionSerializer(serializers.ModelSerializer):
             else subscription.price
         )
 
-        # calc tax
-        amount = amount * 1.1
-
         instance = Zibal(
             api_key=settings.ZIBAL_MERCHENT_ID,
             call_back_url=settings.ZIBAL_CALLBACK_URL,

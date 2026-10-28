@@ -65,14 +65,14 @@ class Subscription(CreateMixin, UpdateMixin, SoftDeleteMixin):
         tax_value = 10
         # print(self.price)
 
-        price_tax = (self.price + (self.price * tax_value) / 100) * 10
-
         if coupon:
             get_coupon = coupon.last()
             get_coupon_percent = get_coupon.discount
             calc_discount = self.price - (self.price * get_coupon_percent) / 100
             final_price = calc_discount + (calc_discount * tax_value) / 100
             return final_price
+
+        price_tax = self.price * 1.1
         return price_tax
 
     class Meta:
