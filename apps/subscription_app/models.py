@@ -48,7 +48,6 @@ class Subscription(CreateMixin, UpdateMixin, SoftDeleteMixin):
     )
 
     def final_price_by_tax_coupon(self, coupon_code):
-
         # check price
         if self.price is None:
             raise exceptions.ValidationError(

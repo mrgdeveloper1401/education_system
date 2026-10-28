@@ -194,7 +194,7 @@ class PaySubscriptionSerializer(serializers.ModelSerializer):
         amount = (
             subscription.final_price_by_tax_coupon(coupon_code)
             if coupon_code
-            else subscription.price
+            else subscription.price * 1.1 # 1.1 = calc 10 percent tax
         )
 
         instance = Zibal(
