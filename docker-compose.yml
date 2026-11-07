@@ -131,8 +131,8 @@ services:
   backup_db:
     container_name: backup_db
     build:
-      context: dockerfile/prod/db_backup
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: dockerfile/prod/db_backup/Dockerfile
     volumes:
       - /root/backups:/backups
     environment:
