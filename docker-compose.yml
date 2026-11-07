@@ -57,7 +57,7 @@ services:
     depends_on:
       app:
         condition: service_started
-    mem_limit: 200m
+    mem_limit: 300m
 
   bouncer:
     container_name: pg_bouncer
@@ -76,7 +76,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    mem_limit: 100m
+    mem_limit: 128m
 
   app:
     container_name: django
@@ -127,6 +127,29 @@ services:
       - FLOWER_BASIC_AUTH=4{FLOWER_BASIC_AUTH}
       - FLOWER_URL_PREFIX=${FLOWER_URL_PREFIX}
     mem_limit: 300m
+
+  backup_db:
+    container_name: backup_db
+    build:
+      context: dockerfile/prod/db_backup
+      dockerfile: Dockerfile
+    volumes:
+      - /root/backups:/backups
+    environment:
+      - POSTGRES_NAME=${POSTDB_NAME}
+      - POSTGRES_USER=${POSTDB_USER}
+      - POSTGRES_HOST=${BOUNCER_DB_HOST}
+      - POSTGRES_PASSWORD=${POSTDB_PASSWORD}
+      - S3_ACCESS_KEY=${S3_ACCESS_KEY}
+      - S3_SECRET_KEY=${S3_SECRET_KEY}
+      - S3_BUCKET_URL=${S3_ENDPOINT_URL}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - S3_FILE_OVERWRITE=${S3_FILE_OVERWRITE}
+      - AWS_QUERYSTRING_AUTH=${AWS_QUERYSTRING_AUTH}E}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   static_files:
