@@ -7,6 +7,8 @@ RUN cp /dev/null /etc/apk/repositories && \
     apk upgrade && \
     apk add --no-cache dcron aws-cli bash
 
+WORKDIR /scripts
+
 COPY dockerfile/prod/db_backup/scripts/run_backup.sh /scripts/run_backup.sh
 COPY dockerfile/prod/db_backup/scripts/backup-cron /etc/crontabs/root
 
