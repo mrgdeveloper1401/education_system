@@ -358,6 +358,7 @@ class SectionVideo(CreateMixin, UpdateMixin, SoftDeleteMixin):
     )
     video_url = models.CharField(max_length=500, blank=True, null=True)
     is_publish = models.BooleanField(default=True)
+    order = models.PositiveSmallIntegerField(_("ترتیب ویدیو"), default=1, db_default=1)
 
     class Meta:
         db_table = "course_section_video"

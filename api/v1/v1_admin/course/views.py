@@ -152,6 +152,7 @@ class AdminSectionVideoViewSet(viewsets.ModelViewSet):
             "section_id",
             "is_publish",
             "title",
+            "order"
         )
 
     def get_serializer_context(self):
