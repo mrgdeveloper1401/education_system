@@ -93,6 +93,7 @@ class SectionVideoAdmin(admin.ModelAdmin):
     show_full_result_count = False
     list_display = (
         "section_id",
+        "id",
         "is_publish",
         "created_at",
     )
@@ -102,6 +103,7 @@ class SectionVideoAdmin(admin.ModelAdmin):
         "is_publish",
         "created_at",
     )
+    list_display_links = list_display
 
     def get_queryset(self, request):
         return (

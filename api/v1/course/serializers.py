@@ -87,7 +87,7 @@ class CourseSectionVideoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SectionVideo
-        fields = ("id", "video", "video_url", "title", "section_cover_image")
+        fields = ("id", "video", "video_url", "title", "section_cover_image", "order")
 
     @extend_schema_field(serializers.URLField())
     def get_section_cover_image(self, obj):
@@ -668,6 +668,7 @@ class HomeCourseSerializer(serializers.ModelSerializer):
             "description_slug",
             "is_publish",
             "is_free",
+            "order_number"
         )
 
 

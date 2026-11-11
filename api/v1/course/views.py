@@ -397,7 +397,9 @@ class PurchasesViewSet(viewsets.ReadOnlyModelViewSet):
                 "video",
                 "video_url",
                 "title",
+                "order"
             )
+            .order_by("order")
         )
         serializer = serializers.CourseSectionVideoSerializer(section_video, many=True)
         return response.Response(serializer.data)
