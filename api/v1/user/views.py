@@ -317,7 +317,7 @@ class TicketRoomViewSet(ModelViewSet):
     def get_queryset(self):
         room = TicketRoom.objects.filter(is_active=True).only(
             "id", "title_room", "is_close", "created_at", "subject_room"
-        )
+        ).order_by("id")
 
         if self.request.user.is_staff is False:
             room = room.filter(user=self.request.user)
