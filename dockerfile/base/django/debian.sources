@@ -1,0 +1,13 @@
+Types: deb
+# http://snapshot.debian.org/archive/debian/20261027T000000Z
+URIs: http://mirror.mobinhost.com/debian
+Suites: trixie trixie-updates
+Components: main
+Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
+
+Types: deb
+# http://snapshot.debian.org/archive/debian-security/20261027T000000Z
+URIs: http://mirror.mobinhost.com/debian-security
+Suites: trixie-security
+Components: main
+Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
