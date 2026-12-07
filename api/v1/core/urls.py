@@ -7,6 +7,7 @@ app_name = "v1_api_core"
 
 router = routers.SimpleRouter()
 
+router.register('refer_config', views.ReferConfigViewSet, basename='refer_config')
 router.register("site_map", views.SitemapViewSet, basename="sitemap")
 router.register(
     "course_site_information",

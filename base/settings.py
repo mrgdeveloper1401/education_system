@@ -38,7 +38,6 @@ THIRD_PARTY_PACKAGE = [
     "django_ckeditor_5",
     "django_celery_beat",
     "drf_spectacular_sidecar",
-    "adrf",
 ]
 
 THIRD_PARTY_APP = [

@@ -659,7 +659,7 @@ class CoachLessonCourseViewSet(viewsets.ReadOnlyModelViewSet):
     @extend_schema(
         tags=["api_coach_course"],
         responses={
-            "201": serializers.CreateCoachPresentAbsentSerializer,
+            201: serializers.CreateCoachPresentAbsentSerializer,
             200: serializers.CoachPresentAbsentSerializer,
         },
     )

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import SitemapEntry, CourseSiteInformation, Image
+from .models import SitemapEntry, CourseSiteInformation, Image, ReferConfig
 
 
 @admin.register(SitemapEntry)
@@ -59,3 +59,8 @@ class ImageAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).defer("is_deleted", "deleted_at")
+
+
+@admin.register(ReferConfig)
+class ReferConfigAdmin(admin.ModelAdmin):
+    list_per_page = 20

@@ -5,7 +5,6 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "adrf>=0.1.14",
     "celery[redis]>=5.6.3",
     "django>=6.1",
     "django-celery-beat>=2.1.0",

@@ -1,8 +1,9 @@
 from django.http import JsonResponse
-from rest_framework import viewsets, permissions
+from rest_framework import viewsets, permissions, mixins
 
+from base.utils.pagination import CommonPagination
 from . import serializers
-from apps.core_app.models import SitemapEntry, CourseSiteInformation
+from apps.core_app.models import SitemapEntry, CourseSiteInformation, ReferConfig
 
 
 class SitemapViewSet(viewsets.ModelViewSet):
@@ -34,3 +35,9 @@ class CourseSiteInformationViewSet(viewsets.ModelViewSet):
 
 def test_headers(request):
     return JsonResponse(dict(request.headers))
+
+
+class ReferConfigViewSet(viewsets.GenericViewSet, mixins.ListModelMixin, mixins.CreateModelMixin):
+    serializer_class = serializers.ReferConfigSerializer
+    queryset = ReferConfig.objects.order_by("-id")
+    pagination_class = CommonPagination

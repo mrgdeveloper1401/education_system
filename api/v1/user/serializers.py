@@ -1,4 +1,3 @@
-# TODO, remove adrf project
 from django.core.cache import cache
 from drf_extra_fields.fields import Base64ImageField
 from rest_framework.exceptions import ValidationError

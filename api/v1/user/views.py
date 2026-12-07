@@ -1,4 +1,3 @@
-# TODO, remove adrf and edit otp
 import jwt
 from decouple import config
 from django.contrib.auth.hashers import make_password

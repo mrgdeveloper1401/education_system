@@ -219,3 +219,22 @@ class HeaderSite(CreateMixin, UpdateMixin, SoftDeleteMixin):
 
     class Meta:
         db_table = "header_site"
+
+
+class ReferConfig(CreateMixin, UpdateMixin, SoftDeleteMixin):
+    visitor_id = models.CharField(max_length=255)
+    session_id = models.CharField(max_length=255)
+    event = models.CharField(max_length=50)
+    page_url = models.CharField(max_length=255)
+    referrer = models.CharField(max_length=512)
+    utm_source = models.CharField(max_length=50)
+    utm_medium = models.CharField(max_length=50)
+    utm_campaign = models.CharField(max_length=50)
+    device_type = models.CharField(max_length=50)
+    browser = models.CharField(max_length=50)
+    os = models.CharField(max_length=50)
+    is_panel = models.BooleanField(default=False)
+    timestamp = models.DateTimeField(blank=True, null=True)
+
+    class Meta:
+        db_table = "refer_config"
