@@ -287,3 +287,4 @@ education-mobile/
 postdb.env
 dockerfile/envs/db/postdb.env
 env_folder
+error.log

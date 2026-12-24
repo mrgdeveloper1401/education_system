@@ -16,10 +16,13 @@ class CourseSignupView(APIView):
     """
     referral_code can be sent null data
     """
+
     serializer_class = serializers.CourseSignUpSerializer
 
     def post(self, request, *args, **kwargs):
-        serializer = self.serializer_class(data=request.data)
+        serializer = self.serializer_class(
+            data=request.data, context={"request": request}
+        )
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=HTTP_201_CREATED)

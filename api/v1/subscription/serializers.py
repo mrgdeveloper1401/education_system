@@ -9,7 +9,11 @@ from django.utils.translation import gettext_lazy as _
 from apps.course_app.enums import PlanTypeEnum
 from apps.course_app.models import Course, CourseTypeModel
 from apps.discount_app.models import Coupon, UserCoupon
-from apps.subscription_app.models import Subscription, PaymentSubscription, PaymentVerify
+from apps.subscription_app.models import (
+    Subscription,
+    PaymentSubscription,
+    PaymentVerify,
+)
 from base.utils.gateway import Zibal
 
 
@@ -24,6 +28,7 @@ class SubscriptionSerializer(serializers.ModelSerializer):
         model = Subscription
         exclude = ("is_deleted", "deleted_at", "user", "course")
 
+    @extend_schema_field(serializers.CharField())
     def get_course_name(self, obj):
         return obj.course.course_name
 
@@ -31,12 +36,15 @@ class SubscriptionSerializer(serializers.ModelSerializer):
     def get_course_category_name(self, obj):
         return obj.course.category.category_name
 
+    @extend_schema_field(serializers.CharField())
     def get_user_full_name(self, obj):
         return obj.user.get_full_name
 
+    @extend_schema_field(serializers.CharField())
     def get_user_mobile_phone(self, obj):
         return obj.user.mobile_phone
 
+    @extend_schema_field(serializers.CharField())
     def get_coupon_code(self, obj):
         return obj.coupon.code if obj.coupon else None
 
@@ -46,7 +54,9 @@ class CreateSubscriptionSerializer(serializers.ModelSerializer):
         queryset=Course.objects.only("course_name"),
     )
     crud_course_type = serializers.PrimaryKeyRelatedField(
-        queryset=CourseTypeModel.objects.only("course_type", "amount", "plan_type", "course_type")
+        queryset=CourseTypeModel.objects.only(
+            "course_type", "amount", "plan_type", "course_type"
+        )
     )
 
     class Meta:
@@ -55,10 +65,10 @@ class CreateSubscriptionSerializer(serializers.ModelSerializer):
         read_only_fields = ("user",)
 
     def create(self, validated_data):
-        user = self.context['request'].user
-        plan_type = validated_data['crud_course_type'].plan_type
-        day = validated_data['crud_course_type'].amount
-        course_type = validated_data['crud_course_type']
+        user = self.context["request"].user
+        plan_type = validated_data["crud_course_type"].plan_type
+        day = validated_data["crud_course_type"].amount
+        course_type = validated_data["crud_course_type"]
 
         end_date = timezone.now()
 
@@ -70,9 +80,7 @@ class CreateSubscriptionSerializer(serializers.ModelSerializer):
             end_date += timedelta(days=day)
 
         data = Subscription.objects.create(
-            user=user,
-            end_date=end_date,
-            **validated_data
+            user=user, end_date=end_date, **validated_data
         )
         data.price = course_type.final_price
         data.save()
@@ -94,9 +102,6 @@ class PaymentSubscriptionSerializer(serializers.ModelSerializer):
 
 
 class PaySubscriptionSerializer(serializers.ModelSerializer):
-    subscription = serializers.PrimaryKeyRelatedField(
-        queryset=Subscription.objects.only("status", "user__mobile_phone"),
-    )
     coupon_code = serializers.CharField(required=False, allow_null=True)
 
     class Meta:
@@ -104,32 +109,33 @@ class PaySubscriptionSerializer(serializers.ModelSerializer):
         fields = ("subscription", "coupon_code")
 
     def validate(self, attrs):
-        request = self.context['request']
-        subscription = attrs['subscription']
+        subscription = attrs["subscription"]
 
         # بررسی وجود اشتراک با شرایط مورد نظر
-        get_sub = Subscription.objects.filter(
-            id=subscription.id,
-            status="pending",
-            user_id=request.user.id
-        ).only(
-            "user__mobile_phone",
-            "user__email",
-            "user__first_name",
-            "user__last_name",
-            "status"
-        ).first()  # استفاده از first() به جای فیلتر کامل
+        get_sub = (
+            Subscription.objects.filter(id=subscription.id)
+            .only(
+                "user__mobile_phone",
+                "user__email",
+                "user__first_name",
+                "user__last_name",
+                "status",
+            )
+            .first()
+        )
 
         if not get_sub:
-            raise exceptions.NotFound()
+            raise exceptions.NotFound(
+                detail="subscription not found", code="subscription_not_found"
+            )
 
-        attrs['get_sub'] = get_sub
+        attrs["get_sub"] = get_sub
         return attrs
 
     def create(self, validated_data):
-        request = self.context['request']
-        get_sub = validated_data['get_sub']
-        coupon_code = validated_data.get('coupon_code')
+        request = self.context["request"]
+        get_sub = validated_data["get_sub"]
+        coupon_code = validated_data.get("coupon_code")
         user = request.user
 
         # اگر کد تخفیف وجود دارد
@@ -149,10 +155,7 @@ class PaySubscriptionSerializer(serializers.ModelSerializer):
         """اعتبارسنجی کوپن و بررسی استفاده کاربر"""
         now = timezone.now()
         coupon = Coupon.objects.filter(
-            code=coupon_code,
-            is_active=True,
-            valid_from__lte=now,
-            valid_to__gte=now
+            code=coupon_code, is_active=True, valid_from__lte=now, valid_to__gte=now
         ).first()
 
         if not coupon:
@@ -160,8 +163,7 @@ class PaySubscriptionSerializer(serializers.ModelSerializer):
 
         # بررسی تعداد استفاده کاربر از این کوپن
         usage_count = UserCoupon.objects.filter(
-            user_id=user.id,
-            coupon_id=coupon.id
+            user_id=user.id, coupon_id=coupon.id
         ).count()
 
         if usage_count >= coupon.max_usage:
@@ -175,15 +177,11 @@ class PaySubscriptionSerializer(serializers.ModelSerializer):
 
     def _handle_full_discount(self, subscription, coupon):
         """پردازش تخفیف 100%"""
-        data = {
-            "status": "success",
-            "message": "اشتراک شما با موفقیت فعال شد"
-        }
+        data = {"status": "success", "message": "اشتراک شما با موفقیت فعال شد"}
 
         # ایجاد پرداخت و به‌روزرسانی وضعیت اشتراک
         pay_sub = PaymentSubscription.objects.create(
-            subscription=subscription,
-            response_payment=data
+            subscription=subscription, response_payment=data
         )
 
         subscription.status = "ACTIVE"
@@ -193,7 +191,11 @@ class PaySubscriptionSerializer(serializers.ModelSerializer):
 
     def _process_payment(self, subscription, coupon_code=None):
         """پردازش پرداخت از طریق درگاه"""
-        amount = subscription.final_price_by_tax_coupon(coupon_code) if coupon_code else subscription.price
+        amount = (
+            subscription.final_price_by_tax_coupon(coupon_code)
+            if coupon_code
+            else subscription.price * 1.1 # 1.1 = calc 10 percent tax
+        )
 
         instance = Zibal(
             api_key=settings.ZIBAL_MERCHENT_ID,
@@ -202,14 +204,14 @@ class PaySubscriptionSerializer(serializers.ModelSerializer):
         )
 
         pay_sub = PaymentSubscription.objects.create(
-            subscription=subscription,
-            response_payment=instance.request_url()
+            subscription=subscription, response_payment=instance.request_url()
         )
 
         return pay_sub
 
     def to_representation(self, instance):
         return instance.response_payment
+
 
 class PaymentVerifySerializer(serializers.ModelSerializer):
     class Meta:

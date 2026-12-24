@@ -12,22 +12,42 @@ class OrderAdmin(admin.ModelAdmin):
     search_help_text = "برای جست و جو میتوانید از نام دور کنید"
     list_select_related = ("course",)
     raw_id_fields = ("course",)
+    show_full_result_count = False
 
     def get_queryset(self, request):
-        return super().get_queryset(request).only(
-            "course__course_name", "price", "mobile_phone", "created_at", "updated_at"
+        return (
+            super()
+            .get_queryset(request)
+            .only(
+                "course__course_name",
+                "price",
+                "mobile_phone",
+                "created_at",
+                "updated_at",
+            )
         )
 
 
 @admin.register(models.CourseSignUp)
 class CourseSignUpAdmin(admin.ModelAdmin):
-    list_display = ("course", "mobile_phone", "first_name", "last_name", "created_at", "have_account")
+    list_display = (
+        "course_type_id",
+        "mobile_phone",
+        "first_name",
+        "last_name",
+        "have_account",
+        "created_at",
+    )
+    list_display_links = ("course_type_id", "mobile_phone")
     search_fields = ("=mobile_phone",)
     list_per_page = 20
-    raw_id_fields = ("course",)
+    raw_id_fields = ("course_type",)
     search_help_text = _("برای جست و جو میتوانید از شماره موبایل استفاده کنید")
+    show_full_result_count = False
 
     def get_queryset(self, request):
-        return super().get_queryset(request).defer(
-            "is_deleted", "deleted_at", "updated_at"
+        return (
+            super()
+            .get_queryset(request)
+            .defer("is_deleted", "deleted_at", "updated_at")
         )

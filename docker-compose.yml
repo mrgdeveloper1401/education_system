@@ -17,6 +17,7 @@ services:
       timeout: 5s
       retries: 2
       start_period: 5s
+    mem_limit: 1024m
 
   redis:
     container_name: education_redis
@@ -25,8 +26,8 @@ services:
       redis-server
       --loglevel warning
       --appendonly no
+      --maxmemory 450m
       --save ""
-      --maxmemory 1000mb
       --maxmemory-policy allkeys-lru
     expose:
       - 6379
@@ -36,6 +37,7 @@ services:
       timeout: 5s
       retries: 2
       start_period: 5s
+    mem_limit: 300m
 
   nginx:
     container_name: education_nginx
@@ -49,9 +51,32 @@ services:
     ports:
       - "80:80"
       - "443:443"
+    expose:
+      - 80
+      - 443
     depends_on:
       app:
         condition: service_started
+    mem_limit: 300m
+
+  bouncer:
+    container_name: pg_bouncer
+    restart: always
+    image: docker.arvancloud.ir/edoburu/pgbouncer
+    environment:
+      - DATABASE_URL=postgres://${POSTDB_USER}:${POSTDB_PASSWORD}@${BOUNCER_DB_HOST}:${BOUNCER_DB_PORT}/${POSTDB_NAME}
+      - POOL_MODE=${POOL_MODE}
+      - MAX_CLIENT_CONN=${BOUNCER_MAX_CLIENT_CONN}
+      - DEFAULT_POOL_SIZE=${BOUNCER_DEFAULT_POOL_SIZE}
+      - AUTH_TYPE=${AUTH_TYPE}
+      - LISTEN_PORT=${LISTEN_PORT}
+      - MIN_POOL_SIZE=${MIN_POOL_SIZE}
+    expose:
+      - 6432
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 128m
 
   app:
     container_name: django
@@ -60,15 +85,17 @@ services:
       dockerfile: dockerfile/prod/django/Dockerfile
     expose:
       - 8000
+    ports:
+      - "8000:8000"
     volumes:
       - static_files:/home/app/staticfiles
-    env_file: ".env"
     restart: always
     depends_on:
-      db:
-        condition: service_healthy
+      bouncer:
+        condition: service_started
       redis:
         condition: service_healthy
+    mem_limit: 1024m
 
   celery:
     container_name: education_celery
@@ -77,24 +104,12 @@ services:
       context: .
       dockerfile: dockerfile/prod/celery/Dockerfile
     entrypoint: "celery -A base worker -l INFO"
-    env_file: ".env"
     depends_on:
       redis:
         condition: service_healthy
       app:
         condition: service_started
-
-  celery_beat:
-    container_name: education_celery_beat
-    restart: always
-    build:
-      context: .
-      dockerfile: dockerfile/prod/celery/Dockerfile
-    depends_on:
-      celery:
-        condition: service_started
-    entrypoint: "celery -A base beat"
-    env_file: ".env"
+    mem_limit: 600m
 
   flower:
     container_name: education_flower
@@ -106,7 +121,35 @@ services:
       celery:
         condition: service_started
     entrypoint: "celery -A base flower"
-    env_file: "env_folder/flower.env"
+    environment:
+      - FLOWER_PORT=${FLOWER_PORT}
+      - FLOWER_ADDRESS=${FLOWER_ADDRESS}
+      - FLOWER_BASIC_AUTH=4{FLOWER_BASIC_AUTH}
+      - FLOWER_URL_PREFIX=${FLOWER_URL_PREFIX}
+    mem_limit: 300m
+
+  backup_db:
+    container_name: backup_db
+    build:
+      context: .
+      dockerfile: dockerfile/prod/db_backup/Dockerfile
+    volumes:
+      - /root/backups:/backups
+    environment:
+      - POSTGRES_NAME=${POSTDB_NAME}
+      - POSTGRES_USER=${POSTDB_USER}
+      - POSTGRES_HOST=${BOUNCER_DB_HOST}
+      - POSTGRES_PASSWORD=${POSTDB_PASSWORD}
+      - S3_ACCESS_KEY=${S3_ACCESS_KEY}
+      - S3_SECRET_KEY=${S3_SECRET_KEY}
+      - S3_BUCKET_URL=${S3_ENDPOINT_URL}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+      - S3_FILE_OVERWRITE=${S3_FILE_OVERWRITE}
+      - AWS_QUERYSTRING_AUTH=${AWS_QUERYSTRING_AUTH}E}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   static_files:

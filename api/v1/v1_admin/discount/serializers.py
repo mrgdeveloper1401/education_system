@@ -13,7 +13,7 @@ class CouponSerializer(serializers.ModelSerializer):
 class DiscountSerializer(serializers.ModelSerializer):
     class Meta:
         model = Discount
-        exclude = ("is_deleted", "deleted_at")
+        fields = "__all__"
 
 
 class DiscountListSerializer(serializers.Serializer):
@@ -29,15 +29,19 @@ class CreateDiscountSerializer(serializers.Serializer):
     def create(self, validated_data):
         lst = []
         for i in validated_data.get("discount"):
-            lst.append(Discount(
-                percent=i["percent"],
-                course_id=i["course"],
-                start_date=i["start_date"],
-                end_date=i["end_date"],
-            ))
+            lst.append(
+                Discount(
+                    percent=i["percent"],
+                    course_id=i["course"],
+                    start_date=i["start_date"],
+                    end_date=i["end_date"],
+                )
+            )
 
         if lst:
-            discounts = Discount.objects.bulk_create(lst)
+            discounts = Discount.objects.bulk_create(
+                lst, batch_size=300, ignore_conflicts=True
+            )
             return {
                 "discount": [
                     {
